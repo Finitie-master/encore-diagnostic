@@ -157,6 +157,35 @@ table.t td.over{color:var(--red);font-weight:700}
 .ans p{margin:0 0 10px;break-inside:avoid}
 .ans b{display:block;font:500 11px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--stone)}
 .small{font-size:14px;color:var(--stone)}
+/* Results as four pages: cover, two result pages, closing page (the PDF prints one page per section) */
+.label-red{color:var(--red)}
+.hero[data-sheet="cover"]{display:flex;flex-direction:column;min-height:calc(100vh - 72px)}
+.hero[data-sheet="cover"]>.inner{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;padding-block:24px 120px}
+.pcov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:48px;align-items:center}
+.pcov .display{font-size:clamp(44px,6.4vw,78px)}
+.pcov .photo{aspect-ratio:3/4;background:url(/assets/dune.jpg) center/cover;width:100%}
+.hero .tabs{margin-top:22px}
+.hero .tabs button{background:transparent;color:#CFCAC2;border-color:#5F5C57}
+.hero .tabs button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.ctiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#2B2B2B;border:1px solid #2B2B2B;margin-top:34px}
+.ctiles .tile{background:#000;color:var(--paper)}
+.ctiles .tile span{color:#D8D4CE}.ctiles .tile small{color:#A9A39B}
+#app.res{padding-top:8px}
+.sheet{padding-bottom:28px}
+.sheet+.sheet,.screen-only+.sheet{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}
+.sheet .rsec:first-child{margin-top:0}
+.screen-only{margin-top:72px}
+.sheet .rsec{margin-top:38px}
+.sheet .qgrid{gap:14px}
+.sheet .qcard{padding:16px 18px;gap:7px}
+.sheet .qcard h4{font-size:24px}
+.sheet .qcard p,.sheet .qcard dl{font-size:14px}
+.sheet .qcard dt,.sheet .qcard dd{padding:4px 0}
+.sheet .qcard .wk{padding:10px 14px;font-size:14px}
+.sheet .qcard .wk ul{gap:2px}
+.sheet .ans{columns:3}
+.sheet table.t th,.sheet table.t td{padding-top:5px;padding-bottom:5px}
+@media (max-width:760px){.sheet .ans{columns:1}.pcov{grid-template-columns:minmax(0,1fr)}.pcov .photo{aspect-ratio:4/3}.ctiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foot{color:#8F8A83;font-size:13px;border-top:1px solid #222}
 .foot .inner{padding-block:28px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;max-width:1080px}
 .foot a{color:#CFCAC2}
@@ -182,7 +211,7 @@ table.t td.over{color:var(--red);font-weight:700}
   <a class="brand" href="https://theencorepartnership.com"><svg class="mark" viewBox="0 0 930 1236" aria-hidden="true"><rect x="2" y="1" width="926" height="165"/><path d="M146 291h652v155H326v212h434v154H326v268h472v155H146z"/></svg><span>The Encore Partnership™</span></a>
 </div></header>
 
-<section class="hero wrap"><div class="inner">
+<section class="hero wrap" id="hero"><div class="inner">
   <div class="eyebrow red">The Encore Programme™ · planning tool</div>
   <h1 class="display">Work back from <em>your number</em></h1>
   <p class="lede">Start with the income you want. Finish with the offers, clients, conversations and weekly marketing it takes to get there, laid out as a 12-month plan in four 90-day sections.</p>
@@ -195,12 +224,14 @@ table.t td.over{color:var(--red);font-weight:700}
   <a href="https://theencorepartnership.com">theencorepartnership.com</a>
 </div></footer>
 
+<script src="/engine/nextsteps.js"></script>
 <script type="module">
 import { plan, compareTiers, missing, defaults, TIERS, OFFER_TYPES, CHANNELS, MONTHS, SAMPLE, gbp, round1, whole, HOURS_PER_CONVERSATION } from "/engine/plan.mjs";
 import { wirePdfButton } from "/engine/pdf.mjs";
 
 const KEY = "encore-plan-v1";
 const app = document.getElementById("app");
+const hero = document.getElementById("hero"), HERO0 = hero.innerHTML;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let A, step = -1, wi = null;
 try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); A = saved && saved.A ? saved.A : defaults(); step = saved && Number.isInteger(saved.step) ? saved.step : -1; } catch (e) { A = defaults(); }
@@ -279,7 +310,8 @@ const N = STEPS.length;
 function stepDone(i) { const m = missing(A); return !m.some(x => x.step === i); }
 
 function render() {
-  app.className = step >= N ? "inner wide" : "inner";
+  app.className = step >= N ? "inner wide res" : "inner";
+  if (step < N && hero.hasAttribute("data-sheet")) { hero.innerHTML = HERO0; hero.removeAttribute("data-sheet"); }
   if (step < 0) return renderWelcome();
   if (step >= N) return renderResults();
   const S = STEPS[step];
@@ -347,19 +379,21 @@ function renderResults() {
   const tierLong = TIERS.find(t => t.id === p.tier).long;
   const fullLabel = p.months[Math.min(11, p.full.month - 1)].label;
   const over = p.full.days > p.deliveryAvail + 0.05;
-  app.className = "inner wide";
-  app.innerHTML = `<div class="eyebrow red">The Encore Plan${name ? ` · ${esc(name)}` : ""}</div>
-  <h2 class="sec">${name ? `${esc(name)}, here's` : "Here's"} what paying yourself ${gbp(goalFor(p.tier))} a year takes</h2>
-  <p class="sec-intro">Built on ${tierLong}. Switch to see the other two. Figures are before tax, and rounded up, because nobody wins 0.6 of a client.</p>
-  <div class="tabs no-print" role="group" aria-label="Income tier">${TIERS.map(t => `<button type="button" data-tier="${t.id}" aria-pressed="${t.id === p.tier}">${t.label}</button>`).join("")}</div>
-
-  <div class="tiles">
+  app.className = "inner wide res";
+  hero.setAttribute("data-sheet", "cover");
+  hero.innerHTML = `<div class="inner"><div class="pcov"><div>
+    <div class="eyebrow red">${name ? `${esc(name)}, your` : "Your"} Encore Plan</div>
+    <h1 class="display">${gbp(goalFor(p.tier))} a year. <em>What it takes.</em></h1>
+    <p class="lede">Built on ${tierLong}, ${esc(String(A.daysPerWeek || ""))} days a week. Figures are before tax, and rounded up, because nobody wins 0.6 of a client.</p>
+    <div class="tabs no-print" role="group" aria-label="Income tier">${TIERS.map(t => `<button type="button" data-tier="${t.id}" aria-pressed="${t.id === p.tier}">${t.label}</button>`).join("")}</div>
+    </div><figure class="photo" role="img" aria-label="A red dune under a crescent moon" style="margin:0"></figure></div>
+  <div class="ctiles">
     <div class="tile"><b>${gbp(p.R)}</b><span>revenue a month at full pace</span><small>From ${esc(fullLabel)}</small></div>
     <div class="tile"><b>${whole(p.yearClients)}</b><span>new clients or sales this year</span><small>${p.offers.map(o => `${whole(o.yearNew)} × ${esc(o.name)}`).join(" · ")}</small></div>
     <div class="tile"><b>${round1(p.full.convPerWeek)}</b><span>sales conversations a week at full pace</span><small>${Math.round(p.close * 100)} in 100 become clients</small></div>
-    <div class="tile"><b>${round1(p.full.days)}<span style="display:inline;font-size:22px;color:var(--stone)"> / ${round1(p.deliveryAvail)}</span></b><span>delivery days a month needed, against what you have</span><small style="color:${over ? "var(--red)" : "inherit"}">${over ? "Doesn't fit your week" : "Fits your week"}</small></div>
-  </div>
-
+    <div class="tile"><b>${round1(p.full.days)}<span style="display:inline;font-size:22px;color:#A9A39B"> / ${round1(p.deliveryAvail)}</span></b><span>delivery days a month needed, against what you have</span><small style="color:${over ? "#FF6B60" : "inherit"}">${over ? "Doesn't fit your week" : "Fits your week"}</small></div>
+  </div></div>`;
+  app.innerHTML = `<div class="sheet" data-sheet="results-1">
   <section class="rsec"><div class="eyebrow red">Your 12 months</div><h3>The climb to full pace</h3>
   <p class="sub">Revenue each month. New income starts once your first conversations have had time to land${p.lag ? ` (about ${p.lag} month${p.lag > 1 ? "s" : ""} on your figures)` : ""}.</p>
   <div class="legend"><span><i style="background:var(--amber)"></i>Work already lined up</span><span><i style="background:var(--red)"></i>New work from this plan</span><span><i class="dash"></i>Full pace (${gbp(p.R)})</span></div>
@@ -368,18 +402,6 @@ function renderResults() {
   <section class="rsec"><div class="eyebrow red">Reality checks</div><h3>What to watch</h3>
   ${p.flags.length ? `<div class="flags">${p.flags.map(f => `<div class="flag ${f.level}"><b><em>${f.level === "serious" ? "Fix first" : f.level === "warning" ? "Watch" : "Worth knowing"}</em>${esc(f.title)}</b><p>${esc(f.text)}</p></div>`).join("")}</div>` : `<div class="allclear"><b>Nothing major.</b> On your figures the goal fits your week and your selling time. The main risk now is the conversion figures, so check them against real conversations in the first quarter.</div>`}
   ${p.floorMonth ? `<p class="small" style="margin-top:14px">You cover your minimum (${gbp(p.floor)} a month in revenue) from month ${p.floorMonth} (${esc(p.months[p.floorMonth - 1].label)}).</p>` : ""}</section>
-
-  <section class="rsec"><div class="eyebrow red">Four 90-day sections</div><h3>What each quarter asks of you</h3>
-  <p class="sub">The targets and the weekly rhythm for each 90 days. Conversations come before the income they create, so early quarters are busier than their revenue suggests.</p>
-  <div class="qgrid">${p.quarters.map((qq, i) => quarterCard(qq, p.focus[i], p)).join("")}</div></section>
-
-  <section class="rsec no-print"><div class="whatif"><div class="eyebrow red">What if?</div><h3 class="sec" style="font-size:clamp(28px,4vw,38px);margin:8px 0 4px">Try a change before you make it</h3>
-  <p style="color:#CFCAC2;font-size:15px;margin:0">These don't change your answers. Use them to see which lever moves the plan most.</p>
-  <div class="wi-grid">
-    <div><label for="wi-price">Prices: <b id="wi-price-v">no change</b></label><input type="range" id="wi-price" min="-30" max="60" step="5" value="0"></div>
-    <div><label for="wi-close">Out of 10 conversations, clients won: <b id="wi-close-v"></b></label><input type="range" id="wi-close" min="0.5" max="6" step="0.5" value="${Math.max(0.5, Math.round(p.close * 20) / 2)}"></div>
-    <div><label for="wi-days">Days a week: <b id="wi-days-v"></b></label><input type="range" id="wi-days" min="1" max="5" step="0.5" value="${Number(A.daysPerWeek) || 4}"></div>
-  </div><div class="wi-out" id="wi-out"></div></div></section>
 
   <section class="rsec"><div class="eyebrow red">Month by month</div><h3>The detail</h3>
   <div class="scroll"><table class="t"><thead><tr><th>Month</th><th>Revenue</th><th>Already lined up</th>${p.offers.map(o => `<th>${esc(o.name)}<br>${o.type === "retainer" ? "active clients" : "new sales"}</th>`).join("")}<th>Conversations to have</th><th>Delivery days, new work (of ${round1(p.deliveryAvail)})</th></tr></thead>
@@ -396,13 +418,31 @@ function renderResults() {
   <tr><td>Delivery days a month (of ${round1(p.deliveryAvail)})</td>${tiers.map(t => `<td class="${t.fits ? "" : "over"}">${round1(t.days)}</td>`).join("")}</tr>
   </tbody></table></div></section>
 
+  </div>
+  <div class="sheet" data-sheet="results-2">
+  <section class="rsec"><div class="eyebrow red">Four 90-day sections</div><h3>What each quarter asks of you</h3>
+  <p class="sub">The targets and the weekly rhythm for each 90 days. Conversations come before the income they create, so early quarters are busier than their revenue suggests.</p>
+  <div class="qgrid">${p.quarters.map((qq, i) => quarterCard(qq, p.focus[i], p)).join("")}</div></section>
+
   <section class="rsec"><div class="eyebrow red">Your answers</div><h3>What this plan is built on</h3>
   <div class="ans">${answersList(p)}</div>
   <p class="small" style="margin-top:16px">This plan is a model built from your answers, not a forecast, and it isn't financial or tax advice. The routes-to-clients figures start as rough placeholders: the plan is only as good as the numbers you replace them with, so update it after every ten conversations.</p></section>
 
+  </div>
+  <div class="screen-only no-print">
+  <section class="rsec" style="margin-top:0"><div class="whatif"><div class="eyebrow red">What if?</div><h3 class="sec" style="font-size:clamp(28px,4vw,38px);margin:8px 0 4px">Try a change before you make it</h3>
+  <p style="color:#CFCAC2;font-size:15px;margin:0">These don't change your answers. Use them to see which lever moves the plan most.</p>
+  <div class="wi-grid">
+    <div><label for="wi-price">Prices: <b id="wi-price-v">no change</b></label><input type="range" id="wi-price" min="-30" max="60" step="5" value="0"></div>
+    <div><label for="wi-close">Out of 10 conversations, clients won: <b id="wi-close-v"></b></label><input type="range" id="wi-close" min="0.5" max="6" step="0.5" value="${Math.max(0.5, Math.round(p.close * 20) / 2)}"></div>
+    <div><label for="wi-days">Days a week: <b id="wi-days-v"></b></label><input type="range" id="wi-days" min="1" max="5" step="0.5" value="${Number(A.daysPerWeek) || 4}"></div>
+  </div><div class="wi-out" id="wi-out"></div></div></section>
+
+  </div>
+  <div class="sheet" data-sheet="closing">${EncoreNext.html({ diagUrl: "/?src=encore-plan", current: "plan" })}</div>
   <div class="nav no-print" style="justify-content:flex-start;margin-top:40px"><button class="btn btn-red" id="pdf">↓ Download my plan (PDF)</button><button class="btn btn-line" id="edit">Change my answers</button><button class="btn btn-ghost" id="restart">Start again</button></div>`;
 
-  app.querySelectorAll("[data-tier]").forEach(b => b.onclick = () => { A.tier = b.dataset.tier; save(); const y = window.scrollY; render(); window.scrollTo({ top: y }); });
+  document.querySelectorAll("[data-tier]").forEach(b => b.onclick = () => { A.tier = b.dataset.tier; save(); const y = window.scrollY; render(); window.scrollTo({ top: y }); });
   document.getElementById("edit").onclick = () => { app.className = "inner"; step = 0; save(); render(); };
   document.getElementById("restart").onclick = () => { if (!confirm("Clear all your answers and start again?")) return; A = defaults(); step = -1; app.className = "inner"; save(); render(); };
   wirePdfButton(document.getElementById("pdf"), () => "The Encore Plan - " + (name || "my plan"));
