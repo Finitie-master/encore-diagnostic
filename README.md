@@ -1,7 +1,18 @@
 # The Encore Diagnostic™
 
-Home of the two free **Encore Scores** (**Idea** at `/score` and **Mettle** at `/mettle`) and the paid **Encore Diagnostic™** (£397), which produces **The Encore Verdict** report.
-Will be served at `diagnostic.theencorepartnership.com`.
+Home of the three free tools in the Encore set, and the paid **Encore Diagnostic™** (£397), which produces **The Encore Verdict** report. Served at `diagnostic.theencorepartnership.com`.
+
+## The free set
+Three questions before you commit:
+
+| Tool | Address | The question it answers |
+|---|---|---|
+| **The Encore Score™: Mettle** | `/mettle` | Are you fit for this? |
+| **The Encore Score™: Idea** | `/score` | Is the idea fit for this? |
+| **The Encore Plan** | `/plan/` | Will it suit the life you want? |
+
+Each result is the same shape: four pages (a cover, two result pages and a closing page with *Two ways to go further* and *Complete the set*, which links to the other two tools). The PDF download is the screen, page for page. Add `?src=<channel>` to any shared link to record where people came from (for example `?src=linkedin`).
+The free Encore Blueprint (a fill-in PDF) sits alongside the set but isn't hosted here.
 
 ## Pages
 - `/` (`public/index.html`): **The Encore Diagnostic™** sales page (£397). Link to this from the main website. Paste the Stripe Payment Link into `CHECKOUT_URL` at the bottom of the file.
@@ -15,11 +26,14 @@ Will be served at `diagnostic.theencorepartnership.com`.
 - `/mettle` (`public/mettle/index.html`): the free **Encore Score: Mettle**, the partner to the Idea Score. The Idea Score tests the idea; Mettle tests the person: aptitude (self-direction, comfort with uncertainty), ability (selling yourself, commercial range, reach) and tenacity (bounce-back, staying power). 20 questions: one context question, 14 statements (three reverse-scored) and five scenario questions. Gives a 0 to 100 Mettle score with five bands, one of 11 named profiles, pillar and dimension scores, strongest area and what to work on first, a "Do this week" action, five routes ranked (own business, fractional or portfolio, partnering up, interim, salary plus something of your own) with a test for the top two, two challenge questions, flags where answers contradict each other, PDF download, and a close to the Idea Score and a free call. Scoring lives in `public/engine/mettle.mjs` (tested in `test/mettle.test.mjs`). `#preview` shows David A to E samples. `?src=` works the same as on `/score`.
 - Mettle leads: Netlify Forms (form name `encore-mettle`) and MailerLite via `/api/subscribe` with `quiz: "mettle"`: everyone joins **Encore Mettle Score results**, consenters also join **Newsletter**. Fields `mettle_score`, `mettle_band`, `mettle_profile`, `mettle_route`, `mettle_strongest`, `mettle_constraint`, `mettle_action`, `mettle_stage` (and the shared `encore_source`) are created on first use. The result email is a MailerLite automation triggered by joining that group: set it up in MailerLite.
 - To show the Next Move webinar in the Mettle close, set `WEBINAR_URL` near the top of the script in `public/mettle/index.html`.
-- PDF results (both scores): the "Download my results (PDF)" button builds a real A4 PDF in the browser (`public/engine/pdf.mjs`, using jsPDF and html2canvas hosted in `public/vendor/`, MIT). It renders the result at desktop width on any device, breaks pages between blocks, keeps buttons clickable, ends with the shared "Your next step" block (Diagnostic and Programme, from `public/engine/nextsteps.js`) and puts theencorepartnership.com and the booking link in a footer on every page. If anything fails it falls back to the print dialog.
+- `/plan/` (`public/plan/index.html`): the free **Encore Plan**, the third tool in the set. It works back from the income someone wants (minimum, happy and stretch), the days and weeks they want to work and their offers, to the clients, sales conversations, marketing activity and time it takes, laid out as a 12-month plan in four 90-day sections. Questions cover income and running costs, the working week and fixed commitments, offers and prices, paid work already lined up, starting network, sales cycle and conversion rates, comfort with selling, quiet months, things they won't do, and time and budget for finding clients. The result has the four headline figures, the climb to full pace month by month, reality checks (for example capacity, one big client, too little repeat income), the three versions side by side and everything the plan is built on. *What if?* stays on screen as a live tool and isn't part of the PDF. "See a sample plan" loads a worked example (David). Calculations live in `public/engine/plan.mjs` (pure functions, tested in `test/plan.test.mjs`).
+- The Plan doesn't ask for an email (the first name is optional), so it doesn't capture leads or send anything to MailerLite or Netlify Forms yet.
+- `/free/` (`public/free/index.html`): a landing page for the free Scores, passing `?src=` on to each. It shows Mettle and Idea; the Plan still needs adding.
+- PDF results (all three free tools): the download button builds a real A4 PDF in the browser (`public/engine/pdf.mjs`, using jsPDF and html2canvas hosted in `public/vendor/`, MIT). It renders the result at desktop width on any device and keeps buttons clickable. Each result marks its four sections with `data-sheet` (`cover`, `results-1`, `results-2`, `closing`), and each section becomes exactly one A4 page, scaled down only if needed to fit, so the PDF matches the screen. The closing page is the shared block from `public/engine/nextsteps.js`: *Two ways to go further* (Diagnostic and Programme) and *Complete the set* (pass `current: "mettle"`, `"idea"` or `"plan"` and it shows the other two). theencorepartnership.com and the booking link go in a footer on every page. If anything fails it falls back to the print dialog. Pages without `data-sheet` still work: they're cut into A4 pages between blocks.
 - Requires the `MAILERLITE_API_KEY` environment variable in Netlify. Without it, Netlify Forms still captures every lead.
 
 - `public/engine/`: the paid Encore Diagnostic scoring engine, a direct port of the calibrated test harness (v2): 43 scored questions, eight weighted dimensions, gates G1–G7, patterns X01–X12 and the verdict precedence. Public verdict language uses "Ready to Implement" in place of "Proceed".
-- `test/`: run `npm test`. Checks every calibration persona (David A–E, Edge A–B) against its expected verdict, plus reverse scoring, urgency and question-level gates.
+- `test/`: run `npm test`. Checks every calibration persona (David A–E, Edge A–B) against its expected verdict, plus reverse scoring, urgency and question-level gates; the Mettle scoring; the Plan's sums (revenue, ramp, offers, quarters, flags, tiers); the subscribe function; and that the inline scripts on every page (score, mettle, start, free, toolkit, plan) parse.
 
 ## Coming next
 - Stripe checkout for the £397 diagnostic (with webinar promotion code)
