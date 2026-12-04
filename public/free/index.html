@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Two free Encore Scores | The Encore Partnership</title>
-<meta name="description" content="Two free Scores for experienced professionals working out their next move. Mettle tests whether working for yourself suits you. Idea tests whether your idea stacks up.">
-<meta property="og:title" content="Test the idea. Test yourself. | The Encore Partnership">
-<meta property="og:description" content="Two free Scores for experienced professionals working out their next move. Each takes under ten minutes and neither asks about your finances.">
+<title>Three free Encore tools | The Encore Partnership</title>
+<meta name="description" content="Three free tools for experienced professionals working out their next move. Mettle tests whether working for yourself suits you. Idea tests whether your idea stacks up. The Encore Plan tests whether it fits the life you want.">
+<meta property="og:title" content="Three questions before you commit | The Encore Partnership">
+<meta property="og:description" content="Three free tools for experienced professionals working out their next move: are you fit for this, is the idea fit for this, and will it suit the life you want?">
 <meta property="og:image" content="https://diagnostic.theencorepartnership.com/assets/dune.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,8 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
 .panel>.inner{padding-block:72px 96px}
 .sec{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.6vw,52px);line-height:1.02;margin:10px 0 0;text-wrap:balance}
 .sec-intro{color:var(--stone);max-width:620px;margin:16px 0 0}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+@media (max-width:1060px){.cards{grid-template-columns:1fr 1fr}}
 .card{border:1px solid var(--line);padding:34px 32px 32px;display:flex;flex-direction:column}
 .card .num{font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--red)}
 .card h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,3.6vw,42px);line-height:.98;margin:14px 0 0}
@@ -96,23 +97,23 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
 <section class="hero wrap"><div class="inner">
   <div>
     <div class="eyebrow red">Free from The Encore Partnership</div>
-    <h1 class="display">Test the idea. Test <em>yourself.</em></h1>
-    <p class="lede">You've got decades of experience and, if you're like most people I work with, more than one idea about what to do with it. These two free Scores help you work out which idea stacks up, and whether working for yourself suits you in the first place. Each takes under ten minutes, and neither asks about your money.</p>
-    <a class="btn btn-red" href="#scores">Choose your Score →</a>
+    <h1 class="display">Three questions before <em>you commit.</em></h1>
+    <p class="lede">You've got decades of experience and, if you're like most people I work with, more than one idea about what to do with it. These three free tools answer the questions worth settling before you put your savings, your reputation or your next year into it: are you fit for this, is the idea fit for this, and will it suit the life you want?</p>
+    <a class="btn btn-red" href="#scores">Choose where to start →</a>
   </div>
   <div class="hero-photo"><img src="/assets/dune.jpg" alt="A red dune at dusk under a crescent moon" width="1400" height="1858"></div>
 </div></section>
 
 <main class="panel wrap" id="scores"><div class="inner">
-  <div class="eyebrow red">Two Scores, both free</div>
-  <h2 class="sec">One tests your idea. The other tests you.</h2>
-  <p class="sec-intro">You'll see your result on screen straight away, with a PDF to keep. Take one, or take both and compare notes with yourself.</p>
+  <div class="eyebrow red">Three tools, all free</div>
+  <h2 class="sec">One tests you. One tests the idea. One tests the life it buys you.</h2>
+  <p class="sec-intro">You'll see your result on screen straight away, with a PDF to keep. Take one, or take all three and compare notes with yourself.</p>
 
   <div class="cards">
     <article class="card">
       <span class="num">01</span>
       <h3>The Encore Score™ <em>Mettle</em></h3>
-      <p class="ask">Are you built for working for yourself?</p>
+      <p class="ask">Are you fit for this?</p>
       <p class="meta">20 questions · about 8 minutes</p>
       <p class="body">You'll get a Mettle score, a named profile and five routes to your encore ranked for you, from your own business to fractional work, interim roles, partnering up, or a salary with something of your own alongside. Some people find out they're built for it. Others find out which route would suit them better before they learn it the expensive way.</p>
       <a class="btn btn-red" data-score="/mettle/" href="/mettle/?src=free-page">Test your Mettle →</a>
@@ -120,18 +121,26 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
     <article class="card">
       <span class="num">02</span>
       <h3>The Encore Score™ <em>Idea</em></h3>
-      <p class="ask">Does your next move stack up?</p>
+      <p class="ask">Is the idea fit for this?</p>
       <p class="meta">14 questions · about 7 minutes</p>
       <p class="body">For when you can see several things you could do and want to know which one anyone would pay for. You'll get a readiness score out of 100, a named profile, your strongest area, the constraint that matters most, and one thing to do this week. It's honest, so have a biscuit to hand.</p>
       <a class="btn btn-red" data-score="/score/" href="/score/?src=free-page">Score your idea →</a>
+    </article>
+    <article class="card">
+      <span class="num">03</span>
+      <h3>The Encore <em>Plan</em></h3>
+      <p class="ask">Will it suit the life you want?</p>
+      <p class="meta">Seven steps · about 15 minutes</p>
+      <p class="body">Start from the income you'd be happy with, the days you want to work and the weeks you want off. The Plan works back to the clients, conversations and time it takes, month by month across your first year, with honest reality checks where the numbers don't fit the week you want.</p>
+      <a class="btn btn-red" data-score="/plan/" href="/plan/?src=free-page">Build my plan →</a>
     </article>
   </div>
 
   <div class="which">
     <b class="mono">Not sure which?</b>
-    <p>Start with Mettle if you're still deciding whether to go it alone at all. Start with Idea if you already have something in mind and want to know whether it would sell. Plenty of people do both, usually with a cup of tea in between.</p>
+    <p>Start with Mettle if you're still deciding whether to go it alone at all. Start with Idea if you already have something in mind and want to know whether it would sell. Use the Plan once you know roughly what you'd offer, to see what it takes to earn your number in the week you want. Plenty of people do all three, usually with a cup of tea in between.</p>
   </div>
-  <p class="small">Your answers are private. Neither Score asks for financial details, and you choose whether to hear from me afterwards.</p>
+  <p class="small">Your answers are private and seen only by me. The two Scores don't ask about your finances; the Plan asks what you'd like to earn and charge, because that's the point of it. You choose whether to hear from me afterwards.</p>
 </div></main>
 
 <section class="close wrap"><div class="inner">

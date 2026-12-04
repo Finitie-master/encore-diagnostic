@@ -1,11 +1,15 @@
-// Adds an Encore Score respondent to MailerLite. Handles both scores:
+// Adds people to MailerLite from the free set and the Toolkit Licence page:
 //  - The Encore Score: Idea (/score, the default when no "quiz" is sent): joins "Encore Score results".
 //  - The Encore Score: Mettle (/mettle, sends quiz: "mettle"): joins "Encore Mettle Score results".
-//  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
-//    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
-// Each Score results group triggers its own result email (set up as an automation in MailerLite).
+//  - The Encore Plan (/plan/, sends quiz: "plan"): joins "Encore Plan results".
+//  - The Toolkit Licence (/toolkit, sends quiz: "licence"): only for Programme members (an email in a
+//    MailerLite group whose name starts with "Encore Programme delegates"). Joins "Encore Toolkit
+//    Licence accepted" and returns the toolkit downloads. Records version, time and typed name in licence_agreed.
+// Each results group triggers its own result email (set up as an automation in MailerLite).
 // Only people who ticked the consent box also go into the "Newsletter" group.
 // Needs the MAILERLITE_API_KEY environment variable in Netlify.
+
+import { groupsFor, isDelegateGroup } from "../lib/members.mjs";
 
 const API = "https://connect.mailerlite.com/api";
 const NEWSLETTER_GROUP = "Newsletter";
@@ -50,6 +54,25 @@ const QUIZZES = {
       encore_source: clip(d.source, 60),
     }),
   },
+  plan: {
+    group: "Encore Plan results",
+    fields: {
+      plan_goal: "number", plan_tier: "text", plan_days: "text", plan_revenue_month: "number",
+      plan_clients_year: "number", plan_conversations_week: "text", plan_fits: "text", plan_offers: "text",
+      encore_source: "text",
+    },
+    map: (d) => ({
+      plan_goal: Number(d.goal) || 0,
+      plan_tier: clip(d.tier, 20),
+      plan_days: clip(d.days, 10),
+      plan_revenue_month: Number(d.revenue_month) || 0,
+      plan_clients_year: Number(d.clients_year) || 0,
+      plan_conversations_week: clip(d.conversations_week, 10),
+      plan_fits: clip(d.fits, 10),
+      plan_offers: clip(d.offers, 300),
+      encore_source: clip(d.source, 60),
+    }),
+  },
   // Programme members accepting the Toolkit Licence (/toolkit, sends quiz: "licence").
   // Never joins the Newsletter. The reply carries the download link, so it isn't in the page source.
   licence: {
@@ -62,9 +85,22 @@ const QUIZZES = {
   },
 };
 
-// Where the Toolkit download lives (e.g. a Google Drive link). Set TOOLKIT_DOWNLOAD_URL in Netlify
-// to change it without a code change; empty means the page tells members Jo will share the link.
-const TOOLKIT_DOWNLOAD_URL = process.env.TOOLKIT_DOWNLOAD_URL || "";
+// Where the toolkits live. Set in Netlify, never in this public code:
+//  - TOOLKIT_DOWNLOADS: one line per toolkit, "Label | link", for example
+//      Week 1: Rediscover Your Value | https://drive.google.com/...
+//      Week 2: Reposition Your Expertise | https://drive.google.com/...
+//  - TOOLKIT_DOWNLOAD_URL: the older single link, still used if TOOLKIT_DOWNLOADS is empty.
+// Empty both, and the page tells members Jo will share the link.
+export function toolkitDownloads(env = process.env) {
+  const list = String(env.TOOLKIT_DOWNLOADS || "").split(/\r?\n/).map((line) => {
+    const i = line.lastIndexOf("|");
+    if (i < 0) return null;
+    const label = line.slice(0, i).trim(), url = line.slice(i + 1).trim();
+    return label && /^https:\/\//.test(url) ? { label, url } : null;
+  }).filter(Boolean);
+  if (list.length) return list;
+  return env.TOOLKIT_DOWNLOAD_URL ? [{ label: "Your toolkit", url: env.TOOLKIT_DOWNLOAD_URL }] : [];
+}
 
 const cache = {}; // group ids per quiz, kept while the function stays warm
 
@@ -110,11 +146,18 @@ export default async (req) => {
   if (d.bot) return Response.json({ ok: true }); // honeypot
   const email = String(d.email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Response.json({ ok: false, error: "bad_email" }, { status: 400 });
-  const quiz = d.quiz === "mettle" ? "mettle" : d.quiz === "licence" ? "licence" : "idea";
+  const quiz = ["mettle", "plan", "licence"].includes(d.quiz) ? d.quiz : "idea";
 
   if (quiz === "licence") {
     if (d.agree !== true || !String(d.full_name || "").trim()) {
       return Response.json({ ok: false, error: "not_agreed" }, { status: 400 });
+    }
+    // Only Programme members can accept the licence and download.
+    try {
+      if (!(await groupsFor(email, key)).some(isDelegateGroup)) return Response.json({ ok: false, error: "not_member" }, { status: 403 });
+    } catch (e) {
+      console.error(e);
+      return Response.json({ ok: false, error: "mailerlite_error" }, { status: 502 });
     }
   }
 
@@ -127,7 +170,10 @@ export default async (req) => {
       method: "POST",
       body: JSON.stringify({ email, fields: { name, ...QUIZZES[quiz].map(d) }, groups }),
     });
-    if (quiz === "licence") return Response.json({ ok: true, download: TOOLKIT_DOWNLOAD_URL });
+    if (quiz === "licence") {
+      const downloads = toolkitDownloads();
+      return Response.json({ ok: true, downloads, download: downloads.length === 1 ? downloads[0].url : "" });
+    }
     return Response.json({ ok: true });
   } catch (e) {
     console.error(e);
