@@ -86,13 +86,13 @@ const QUIZZES = {
 };
 
 // Where the toolkits live. Set in Netlify, never in this public code:
-//  - TOOLKIT_DOWNLOADS: one line per toolkit, "Label | link", for example
+//  - TOOLKIT_DOWNLOADS: one toolkit per line (or separated by ";"), "Label | link", for example
 //      Week 1: Rediscover Your Value | https://drive.google.com/...
 //      Week 2: Reposition Your Expertise | https://drive.google.com/...
 //  - TOOLKIT_DOWNLOAD_URL: the older single link, still used if TOOLKIT_DOWNLOADS is empty.
 // Empty both, and the page tells members Jo will share the link.
 export function toolkitDownloads(env = process.env) {
-  const list = String(env.TOOLKIT_DOWNLOADS || "").split(/\r?\n/).map((line) => {
+  const list = String(env.TOOLKIT_DOWNLOADS || "").split(/\r?\n|;/).map((line) => {
     const i = line.lastIndexOf("|");
     if (i < 0) return null;
     const label = line.slice(0, i).trim(), url = line.slice(i + 1).trim();

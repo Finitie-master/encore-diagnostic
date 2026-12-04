@@ -97,6 +97,8 @@ test("Toolkit downloads: one per line from TOOLKIT_DOWNLOADS, older single link 
   const { toolkitDownloads } = await import("../netlify/functions/subscribe.mjs?" + Math.random());
   assert.deepEqual(toolkitDownloads({ TOOLKIT_DOWNLOADS: "Week 1: Rediscover | https://d/1\nnot a line\nWeek 2 | http://insecure\nWeek 3 | https://d/3" }),
     [{ label: "Week 1: Rediscover", url: "https://d/1" }, { label: "Week 3", url: "https://d/3" }]);
+  assert.deepEqual(toolkitDownloads({ TOOLKIT_DOWNLOADS: "Week 2 | https://d/2; Week 3 | https://d/3" }),
+    [{ label: "Week 2", url: "https://d/2" }, { label: "Week 3", url: "https://d/3" }], "semicolons work for one-line settings");
   assert.deepEqual(toolkitDownloads({ TOOLKIT_DOWNLOAD_URL: "https://d/all" }), [{ label: "Your toolkit", url: "https://d/all" }]);
   assert.deepEqual(toolkitDownloads({}), []);
   const { res } = await (async () => { process.env.TOOLKIT_DOWNLOADS = "Week 1 | https://d/1\nWeek 2 | https://d/2";

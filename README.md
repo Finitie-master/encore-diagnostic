@@ -44,7 +44,7 @@ The lists live in MailerLite, so they're managed there, not in code:
 Settings in Netlify:
 - `MAILERLITE_API_KEY` (already set).
 - `STRIPE_SECRET_KEY`: a restricted Stripe key that can read Checkout Sessions. Without it, buyers can still get in by email once they're in the buyers group.
-- `TOOLKIT_DOWNLOADS`: one line per toolkit, `Label | link`, for example `Week 1: Rediscover Your Value | https://drive.google.com/...`. Never put these links in the code (this repository is public). `TOOLKIT_DOWNLOAD_URL` (one link) still works if `TOOLKIT_DOWNLOADS` is empty.
+- `TOOLKIT_DOWNLOADS`: one toolkit per line, or all on one line separated by `;`, each as `Label | link`, for example `Week 1: Rediscover Your Value | https://drive.google.com/...`. Never put these links in the code (this repository is public). `TOOLKIT_DOWNLOAD_URL` (one link) still works if `TOOLKIT_DOWNLOADS` is empty.
 - In Stripe, set the Diagnostic payment link's after-payment page to `https://diagnostic.theencorepartnership.com/start/?session_id={CHECKOUT_SESSION_ID}`.
 The shared checks are in `netlify/lib/members.mjs`.
 
