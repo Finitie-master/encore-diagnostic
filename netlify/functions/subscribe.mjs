@@ -57,18 +57,18 @@ const QUIZZES = {
   plan: {
     group: "Encore Plan results",
     fields: {
-      plan_goal: "number", plan_tier: "text", plan_days: "text", plan_revenue_month: "number",
+      plan_goal: "text", plan_tier: "text", plan_days: "text", plan_revenue_month: "text",
       plan_clients_year: "number", plan_conversations_week: "text", plan_fits: "text", plan_offers: "text",
       encore_source: "text",
     },
     map: (d) => ({
-      plan_goal: Number(d.goal) || 0,
+      plan_goal: clip(d.goal, 20),
       plan_tier: clip(d.tier, 20),
       plan_days: clip(d.days, 10),
-      plan_revenue_month: Number(d.revenue_month) || 0,
+      plan_revenue_month: clip(d.revenue_month, 20),
       plan_clients_year: Number(d.clients_year) || 0,
       plan_conversations_week: clip(d.conversations_week, 10),
-      plan_fits: clip(d.fits, 10),
+      plan_fits: clip(d.fits, 40),
       plan_offers: clip(d.offers, 300),
       encore_source: clip(d.source, 60),
     }),

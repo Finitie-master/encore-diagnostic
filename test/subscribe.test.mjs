@@ -110,13 +110,13 @@ test("Toolkit downloads: one per line from TOOLKIT_DOWNLOADS, older single link 
 });
 
 test("Plan payload goes to its own group with plan fields", async () => {
-  const { res, log } = await call({ quiz: "plan", email: "a@b.co", first_name: "Ann", consent: true, goal: 70000, tier: "happy", days: "4", revenue_month: 6233, clients_year: 16, conversations_week: "1.9", fits: "yes", offers: "Ops review, Fractional ops director", source: "linkedin" });
+  const { res, log } = await call({ quiz: "plan", email: "a@b.co", first_name: "Ann", consent: true, goal: "£70,000", tier: "Happy", days: "4", revenue_month: "£6,233", clients_year: 16, conversations_week: "1.9", fits: "Fits your week", offers: "Ops review, Fractional ops director", source: "linkedin" });
   assert.equal(res.ok, true);
   const groups = log.filter((l) => l.path === "/groups").map((l) => l.body.name);
   assert.deepEqual(groups, ["Encore Plan results", "Newsletter"]);
   const sub = log.find((l) => l.path === "/subscribers").body;
-  assert.equal(sub.fields.plan_goal, 70000);
-  assert.equal(sub.fields.plan_fits, "yes");
+  assert.equal(sub.fields.plan_goal, "£70,000");
+  assert.equal(sub.fields.plan_fits, "Fits your week");
   assert.equal(sub.fields.encore_source, "linkedin");
   assert.equal(sub.groups.length, 2);
 });

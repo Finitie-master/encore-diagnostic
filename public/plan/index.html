@@ -419,14 +419,14 @@ function saveLead() {
   try {
     const p = plan(A, A.tier || "happy"), L = A.lead;
     const f = { "form-name": "encore-plan", "bot-field": "", first_name: L.name, email: L.email, consent: L.consent ? "yes" : "no", source: SOURCE,
-      goal: String(Math.round(goalFor(p.tier))), tier: p.tier, days: String(A.daysPerWeek ?? ""), revenue_month: String(Math.round(p.R)),
+      goal: gbp(goalFor(p.tier)), tier: TIERS.find(t => t.id === p.tier).label, days: String(A.daysPerWeek ?? ""), revenue_month: gbp(p.R),
       clients_year: String(Math.ceil(p.yearClients - 1e-9)), conversations_week: round1(p.full.convPerWeek),
-      fits: p.full.days > p.deliveryAvail + 0.05 ? "no" : "yes", offers: p.offers.map(o => o.name).filter(Boolean).join(", "),
+      fits: p.full.days > p.deliveryAvail + 0.05 ? "Doesn't fit your week yet" : "Fits your week", offers: p.offers.map(o => o.name).filter(Boolean).join(", "),
       answers_json: JSON.stringify({ ...A, lead: undefined, sampleView: undefined }) };
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(f).toString() }).catch(() => {});
     fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
       quiz: "plan", first_name: L.name, email: L.email, consent: !!L.consent, source: SOURCE,
-      goal: Math.round(goalFor(p.tier)), tier: p.tier, days: f.days, revenue_month: Math.round(p.R), clients_year: Number(f.clients_year),
+      goal: f.goal, tier: f.tier, days: f.days, revenue_month: f.revenue_month, clients_year: Number(f.clients_year),
       conversations_week: f.conversations_week, fits: f.fits, offers: f.offers }) }).catch(() => {});
   } catch (e) {}
 }
