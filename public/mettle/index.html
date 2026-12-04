@@ -161,6 +161,8 @@ textarea:focus,input:focus{border-color:var(--ink);outline:none}
 .hero-photo .inner{padding-block:40px 300px}
 @media (max-width:760px){.hero-photo .inner{padding-block:32px 200px}}
 .res-inner{max-width:1080px!important}
+.res-hero[data-sheet="cover"]{display:flex;flex-direction:column;min-height:calc(100vh - 72px)}
+.res-hero[data-sheet="cover"]>.inner{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
 .res-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:56px;align-items:center}
 .res-photo{margin:0;aspect-ratio:4/5;max-width:100%;background:url(/assets/headlights.jpg) 50% 70%/cover no-repeat,#0B0907}
 .res-grid .scorebox{text-align:left;display:flex;align-items:flex-end;gap:22px;margin-top:34px;flex-wrap:wrap}
@@ -432,7 +434,7 @@ function renderResult() {
     : stage === 4 ? "You're already running something. If your top route isn't the shape you've built, that's worth a proper look rather than a quiet worry."
     : "";
   app.innerHTML = `
-  <section class="res-hero wrap"><div class="inner res-inner fade">
+  <section class="res-hero wrap" data-sheet="cover"><div class="inner res-inner fade">
     <div class="res-grid">
       <div>
         <div class="eyebrow label-red">${esc(name)}, your Mettle profile</div>
@@ -451,7 +453,7 @@ function renderResult() {
     </div>
   </div></section>
 
-  <section class="panel wrap"><div class="inner">
+  <section class="panel wrap" data-sheet="results-1"><div class="inner">
     <div class="interp">${P.text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
     <div class="pillars">${Object.entries(PILLARS).map(([k, PL]) => `
       <div><div class="eyebrow label-red">${esc(PL.sub)}</div><h4>${esc(PL.name)}</h4>
@@ -466,7 +468,7 @@ function renderResult() {
     <div class="action"><span class="tag">Do this week</span><p>${esc(P.action)}</p></div>
   </div></section>
 
-  <section class="panel grey wrap"><div class="inner">
+  <section class="panel grey wrap" data-sheet="results-2"><div class="inner">
     <div class="eyebrow label-red">Routes to your encore</div>
     <h2 class="display sect-h">Going solo is one route. <em>Here are five.</em></h2>
     <p class="sect-lede">Ranked from your answers and from the working life you said you want. Each comes with one small test you can run this month, before you commit to anything.</p>
@@ -479,26 +481,15 @@ function renderResult() {
     </div>
     <p class="callout">${routeCallout}</p>
     ${stageLine ? `<p class="sect-lede">${stageLine}</p>` : ""}
-  </div></section>
-
-  <section class="panel wrap"><div class="inner">
-    <div class="eyebrow label-red">Questions to sit with</div>
+    <div class="eyebrow label-red" style="margin-top:56px">Questions to sit with</div>
     <h2 class="display sect-h">The awkward bit. <em>Answer honestly.</em></h2>
     <ol class="qs">${o.challenges.map((c) => `<li><div><p>${esc(c.q)}</p><small>${esc(DIMS[c.dim].name)} · ${o.d[c.dim]}/100</small></div></li>`).join("")}</ol>
     ${o.flags.length ? `<div class="flags"><h4>Where your answers argued with each other</h4>${o.flags.map((f) => `<p>${esc(f)}</p>`).join("")}</div>` : ""}
   </div></section>
 
-  <section class="panel grey wrap teaser"><div class="inner">
-    <div class="eyebrow label-red">Start here · free</div>
-    <h2 class="display">You've tested your mettle. <em>Now test the idea.</em></h2>
-    <div class="next${WEBINAR_URL ? "" : " solo"}">
-      <div><div class="eyebrow label-red">Free · 7 minutes</div><h4>The Encore Score: Idea</h4><p>Mettle tells you about you. The Idea Score tells you about the business you have in mind: fourteen questions on whether it stacks up, and the one constraint most likely to cost you time or money.</p><a class="btn btn-red" href="${IDEA_URL}">Score my idea →</a></div>
-      ${WEBINAR_URL ? `<div><div class="eyebrow label-red">Free webinar</div><h4>The Next Move™ webinar</h4><p>Six practical steps for setting up on your own, from finding what people already pay you for to getting found without shouting.</p><a class="btn btn-red" href="${WEBINAR_URL}" target="_blank" rel="noopener">Save my seat →</a></div>` : ""}
-    </div>
-  </div></section>
-
-  <section class="panel wrap"><div class="inner">
-    ${EncoreNext.html({ diagUrl: DIAG_URL })}
+  <section class="panel wrap" data-sheet="closing"><div class="inner">
+    ${EncoreNext.html({ diagUrl: DIAG_URL, current: "mettle" })}
+    ${WEBINAR_URL ? `<p class="sect-lede" style="margin-top:28px"><b>Free webinar:</b> The Next Move™, six practical steps for setting up on your own. <a href="${WEBINAR_URL}" target="_blank" rel="noopener">Save my seat →</a></p>` : ""}
     <div class="nav no-print" style="justify-content:flex-start;gap:12px;flex-wrap:wrap"><button class="btn btn-ghost" id="pdf">↓ Download my results (PDF)</button><button class="btn btn-ghost" id="again">↺ Retake the Mettle score</button></div>
     <div class="print-foot">The Encore Score™: ${NAME} · The Encore Partnership™ · Experience wins<br>Book onto The Encore Programme at theencorepartnership.com · Retake this score at diagnostic.theencorepartnership.com/mettle · Test your idea at diagnostic.theencorepartnership.com/score · jo@theencorepartnership.com</div>
   </div></section>`;
