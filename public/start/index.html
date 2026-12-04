@@ -74,6 +74,12 @@ textarea:focus,input:focus{border-color:var(--ink);outline:none}
 .todo button{appearance:none;border:1px solid var(--red);background:#FDF3F2;color:var(--ink);border-radius:0;font:500 14px/1.3 var(--f-body);padding:8px 12px;cursor:pointer;text-align:left}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:32px}
 .err{color:var(--red);font-size:15px;min-height:22px;margin-top:12px}
+.gate{max-width:560px}
+.gate label{display:block;font-weight:600;font-size:15px;margin:22px 0 6px}
+.gate input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.gate input:focus{outline:2px solid var(--red);outline-offset:1px}
+.gate .nav{justify-content:flex-start}
+
 .note{background:var(--fog);padding:18px 20px;font-size:15px;color:var(--char)}
 .done h2{font-family:var(--f-display);font-weight:400;font-size:clamp(38px,6vw,60px);line-height:1;margin:12px 0 16px}
 @media (max-width:640px){:root{--radius-panel:32px}.scale{grid-template-columns:repeat(5,minmax(0,1fr))}.scale button{font-size:11px;padding:8px 2px}}
@@ -134,7 +140,7 @@ body.is-demo{padding-bottom:72px}
 
 <form name="encore-diagnostic" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input name="bot-field"><input name="subject"><input name="name"><input name="email"><input name="proposed_business">
-  <input name="verdict"><input name="overall"><input name="dimension_scores"><input name="gates"><input name="patterns">
+  <input name="access"><input name="verdict"><input name="overall"><input name="dimension_scores"><input name="gates"><input name="patterns">
   <input name="economics"><input name="evidence_summary"><input name="model_fit">
   <textarea name="answers_json"></textarea><textarea name="context_answers"></textarea><textarea name="evidence_log"></textarea>
   <textarea name="profile_text"></textarea><textarea name="offer_text"></textarea>
@@ -162,6 +168,62 @@ const KEY=DEMO?"encore-diagnostic-demo":"encore-diagnostic-v3";
 let A={}, step=-1;
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s){A=s.A||{};step=s.step??-1;}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({A,step}));}catch(e){}};
+
+// Who can take the Diagnostic: people who bought it, and Programme members. /api/access checks a
+// paid Stripe session (?session_id=… from the payment link) or the email against MailerLite.
+// Demo mode skips this. The route is sent with the answers so Jo can see how each person got in.
+const ACCESS_KEY="encore-diagnostic-access";
+let ACCESS=null; try{ACCESS=JSON.parse(localStorage.getItem(ACCESS_KEY)||"null");}catch(e){}
+let SESSION=new URLSearchParams(location.search).get("session_id");
+function grant(r){
+  ACCESS={email:r.email,route:r.route,at:new Date().toISOString()};
+  try{localStorage.setItem(ACCESS_KEY,JSON.stringify(ACCESS));}catch(e){}
+  if(!A.email) A.email=r.email;
+  save();
+  if(SESSION){SESSION=null;const q=new URLSearchParams(location.search);q.delete("session_id");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}
+  render();
+}
+const GATE_ERR={
+  not_found:"We can't find that email among Diagnostic buyers or Encore Programme members. Use the email you paid with, or the one Jo has for you on the Programme.",
+  bad_email:"Please enter a valid email address, for example jo@example.com.",
+  session_not_paid:"We couldn't confirm your payment from that link. Enter the email you paid with instead.",
+};
+async function checkAccess(body){
+  try{
+    const res=await fetch("/api/access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const r=await res.json().catch(()=>({}));
+    return r;
+  }catch(e){return {ok:false,error:"check_failed"};}
+}
+function renderGate(){
+  const checking=!!SESSION;
+  app.innerHTML=`<div class="welcome gate">
+  <div class="eyebrow red">The Encore Diagnostic</div>
+  <h2 class="sec">${checking?"Checking your payment…":"Let's find your place."}</h2>
+  <p class="sec-intro">${checking?"One moment while we confirm it with Stripe.":"The Diagnostic is for people who've bought it and for members of The Encore Programme. Enter the email you paid with, or the one Jo has for you on the Programme."}</p>
+  ${checking?"":`<form id="gate" novalidate>
+    <label for="g-em">Email</label><input type="email" id="g-em" autocomplete="email" value="${esc(A.email||"")}">
+    <div class="err" id="g-err" role="alert"></div>
+    <div class="nav"><button class="btn btn-red" type="submit" id="g-go">Open my diagnostic →</button></div>
+  </form>
+  <p class="note">Not bought it yet? <a href="/">See what the Encore Diagnostic includes →</a></p>
+  <p class="note">Paid and still stuck? Email <a href="mailto:jo@theencorepartnership.com">jo@theencorepartnership.com</a> and Jo will sort it.</p>`}
+  </div>`;
+  if(checking){
+    checkAccess({session_id:SESSION}).then(r=>{ if(r.ok) grant(r); else { SESSION=null; renderGate(); const e=document.getElementById("g-err"); if(e) e.textContent=GATE_ERR.session_not_paid; } });
+    return;
+  }
+  document.getElementById("gate").onsubmit=async ev=>{
+    ev.preventDefault();
+    const em=document.getElementById("g-em").value.trim(), err=document.getElementById("g-err"), go=document.getElementById("g-go");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent=GATE_ERR.bad_email;return;}
+    go.disabled=true; err.textContent="";
+    const r=await checkAccess({email:em});
+    go.disabled=false;
+    if(r.ok) return grant(r);
+    err.textContent=GATE_ERR[r.error]||"We couldn't check just now. Please try again in a minute, or email jo@theencorepartnership.com.";
+  };
+}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const app=document.getElementById("app");
 const N=SECTIONS.length;
@@ -252,7 +314,7 @@ function logSummary(){
     text:A.log_none&&!L.length?"No buyer conversations yet.":`${L.length} conversation(s); ${outside} outside their own network; money discussed in ${money}; commitment or payment in ${paid}.`};
 }
 
-function render(){ if(step<0) return renderWelcome(); renderSection(); }
+function render(){ if(!DEMO&&!ACCESS) return renderGate(); if(step<0) return renderWelcome(); renderSection(); }
 function renderSection(){
   const S=SECTIONS[step];
   const left=Math.max(1,Math.round((N-step)*3));
@@ -326,7 +388,7 @@ function computeAll(){
   const econText=econ.complete?`${econ.salesNeeded} sales a year at ${fmt(+A.econ_price)}; ${econ.deliveryDaysNeeded} of ${econ.deliveryDaysAvailable} delivery days (${econ.capacityPct}%); ${econ.status}; price that fits ≈ ${fmt(econ.priceThatFits)}`:"Not estimated";
   const context={}; SECTIONS.forEach(S=>S.items.forEach(it=>{if(it.c) context[it.c]=A[it.c];}));
   Object.assign(context,{econ_income:A.econ_income,econ_costs:A.econ_costs,econ_price:A.econ_price,econ_days:A.econ_days,econ_unknown:!!A.econ_unknown});
-  const f={"form-name":FORM_NAME,"bot-field":"",subject:"New Encore Diagnostic: "+(A.name||"")+" ("+r.verdict.label+")",name:A.name,email:A.email,proposed_business:A.building||"",
+  const f={"form-name":FORM_NAME,"bot-field":"",subject:"New Encore Diagnostic: "+(A.name||"")+" ("+r.verdict.label+")",name:A.name,email:A.email,access:DEMO?"demo":ACCESS?(ACCESS.route+" ("+ACCESS.email+")"):"none",proposed_business:A.building||"",
     verdict:r.verdict.label,overall:String(r.overall),
     dimension_scores:Object.keys(DIMENSIONS).map(k=>DIMENSIONS[k].name+": "+r.dimensions[k]).join("; "),
     gates:r.gates.join(", "),patterns:r.patterns.map(k=>k+" "+r.patternDetail[k].name).join("; "),

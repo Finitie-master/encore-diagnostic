@@ -70,6 +70,7 @@ form .btn{margin-top:28px}
 .foot .inner{padding-block:28px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .foot a{color:#CFCAC2}
 @media (max-width:720px){.cols{grid-template-columns:1fr}:root{--radius-panel:40px}.tag{display:none}}
+.dls{list-style:none;padding:0;margin:20px 0 0;gap:12px;justify-items:start}
 </style>
 </head>
 <body>
@@ -112,7 +113,7 @@ form .btn{margin-top:28px}
   </div>
 
   <details>
-    <summary>Read the full Toolkit Licence (version 1.0)</summary>
+    <summary>Read the full Toolkit Licence (version 1.1)</summary>
     <div class="licence">
       <p>This agreement is between The Encore Partnership Ltd ("we", "us") and the person named in the form below ("you"). It covers the tools and materials you receive as a member of The Encore Programme™.</p>
       <h4>1. What this covers</h4>
@@ -128,7 +129,7 @@ form .btn{margin-top:28px}
       <h4>6. Other members</h4>
       <p>What other members share in sessions, breakout rooms and the group chat is confidential. Don't repeat it outside the cohort or use it for your own business without their permission.</p>
       <h4>7. If you leave the Programme or get a refund</h4>
-      <p>If you take up the 15-day money-back guarantee or leave the Programme with a refund, this licence ends and you must delete all copies of the Materials, including from your Claude Projects and any drives.</p>
+      <p>If you take up the 7-day money-back guarantee or leave the Programme with a refund, this licence ends and you must delete all copies of the Materials, including from your Claude Projects and any drives.</p>
       <h4>8. If this agreement is broken</h4>
       <p>If you break this agreement, your licence ends straight away and you must delete all copies of the Materials. We may also take further action to protect our rights.</p>
       <h4>9. Using AI tools</h4>
@@ -150,7 +151,7 @@ form .btn{margin-top:28px}
     <label class="f" for="company">Business name <small>(optional)</small></label>
     <input type="text" id="company" name="company" autocomplete="organization">
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="agree"><input type="checkbox" id="agree" name="agree" required><span>I have read and agree to the Encore Toolkit Licence, version 1.0. Typing my name above counts as my signature.</span></label>
+    <label class="agree"><input type="checkbox" id="agree" name="agree" required><span>I have read and agree to the Encore Toolkit Licence, version 1.1. Typing my name above counts as my signature.</span></label>
     <button class="btn btn-red" type="submit">Agree and get my toolkit →</button>
     <p class="msg" id="msg" role="alert"></p>
   </form>
@@ -160,6 +161,7 @@ form .btn{margin-top:28px}
     <h2 class="sec">You're all set, <em id="done-name">friend</em>.</h2>
     <p id="done-text">Your agreement is saved. Here's your toolkit.</p>
     <a class="btn btn-red" id="download" href="#" style="display:none">Download your toolkit →</a>
+    <ul class="dls" id="downloads" style="display:none"></ul>
   </div>
 </div></main>
 
@@ -170,7 +172,7 @@ form .btn{margin-top:28px}
 
 <script>
 (function () {
-  var VERSION = "1.0";
+  var VERSION = "1.1";
   var form = document.getElementById("licence-form");
   var msg = document.getElementById("msg");
   form.addEventListener("submit", function (e) {
@@ -194,14 +196,25 @@ form .btn{margin-top:28px}
         form.style.display = "none";
         var done = document.getElementById("done");
         document.getElementById("done-name").textContent = name.split(/\s+/)[0];
-        var dl = document.getElementById("download");
-        if (d.download) { dl.href = d.download; dl.style.display = "inline-flex"; }
+        var dl = document.getElementById("download"), list = document.getElementById("downloads");
+        var items = (d.downloads || []).filter(function (x) { return x && /^https:\/\//.test(x.url); });
+        if (items.length > 1) {
+          document.getElementById("done-text").textContent = "Your agreement is saved. Here are your toolkits: download each one as you reach that week.";
+          items.forEach(function (x) {
+            var li = document.createElement("li"), a = document.createElement("a");
+            a.className = "btn btn-red"; a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = x.label + " →";
+            li.appendChild(a); list.appendChild(li);
+          });
+          list.style.display = "grid";
+        } else if (items.length === 1 || d.download) { dl.href = items.length ? items[0].url : d.download; dl.style.display = "inline-flex"; }
         else { document.getElementById("done-text").textContent = "Your agreement is saved. Jo will share the download link with you in the session chat."; }
         done.style.display = "block"; done.focus();
       })
-      .catch(function () {
+      .catch(function (err) {
         btn.disabled = false; btn.textContent = "Agree and get my toolkit →";
-        msg.textContent = "Sorry, that didn't save. Please try again, or tell Jo in the chat.";
+        msg.textContent = String(err && err.message) === "not_member"
+          ? "We can't find that email on The Encore Programme. Use the email Jo has for you on the Programme, or tell Jo in the chat and she'll add you."
+          : "Sorry, that didn't save. Please try again, or tell Jo in the chat.";
       });
   });
 })();
