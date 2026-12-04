@@ -66,11 +66,22 @@ export async function downloadPdf({ filename, root = document.body }) {
       breaks = breaks.filter((y) => !eyebrowBottoms.some((b) => y >= b - 2 && y - b < 40));
       const bodyBg = doc.defaultView.getComputedStyle(body).backgroundColor;
       const sh = [...body.querySelectorAll("[data-sheet]")].filter((el) => el.offsetParent !== null);
+      const win = doc.defaultView, clear = (c) => !c || c === "rgba(0, 0, 0, 0)" || c === "transparent";
+      // The colour behind a section: its own, or the nearest ancestor's (a section inside a white panel is white).
+      const bgOf = (el) => { for (let n = el; n && n !== doc.documentElement; n = n.parentElement) { const c = win.getComputedStyle(n).backgroundColor; if (!clear(c)) return c; } return bodyBg; };
+      const top = (el) => el.getBoundingClientRect().top;
       sheets = sh.map((el, i) => {
-        const r = el.getBoundingClientRect(), bg = doc.defaultView.getComputedStyle(el).backgroundColor;
-        // The first page starts at the very top (logo bar included).
-        return { top: i === 0 ? 0 : Math.round(r.top - top0), bottom: Math.round(r.bottom - top0),
-          bg: bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" ? bg : bodyBg };
+        const r = el.getBoundingClientRect();
+        // The first section inside a panel starts its page at the panel's rounded top, as on screen.
+        const own = el.closest(".panel"), prev = sh[i - 1];
+        let t = r.top;
+        if (own && own !== el && top(own) < r.top && (!prev || !own.contains(prev))) t = top(own);
+        // A page ends where the panel holding the next section starts, so a panel's rounded
+        // top never shows as a strip at the foot of the page before it.
+        const nxt = sh[i + 1], box = nxt && (nxt.closest(".panel") || nxt);
+        const bt = box ? top(box) : Infinity;
+        const end = bt > r.top ? Math.min(r.bottom, bt) : r.bottom; // same panel: no change
+        return { top: i === 0 ? 0 : Math.round(t - top0), bottom: Math.round(end - top0), bg: bgOf(el) };
       });
       // A section ends where the next one starts (panels overlap a little for their rounded tops).
       sheets.forEach((x, i) => { if (sheets[i + 1]) x.bottom = Math.min(x.bottom, sheets[i + 1].top); });
