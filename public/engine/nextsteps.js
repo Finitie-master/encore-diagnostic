@@ -1,5 +1,6 @@
-// "Your next step" block shared by both Encore Scores (Idea and Mettle), on screen and in the PDF.
+// "Your next step" block shared by the free set (Mettle, Idea and The Encore Plan), on screen and in the PDF.
 // Two options: The Encore Diagnostic (£397, buy) and The Encore Programme (book a call, or read about it).
+// Then "Complete the set": the other two free tools, so every result points to the rest of the set.
 // Plain script (not a module) so the Idea Score's classic script can use it: window.EncoreNext.html({...}).
 (function () {
   var CALL_URL = "https://calendar.app.google/BFMnsuQPBoSExbSV6";
@@ -25,13 +26,46 @@
     ".nx-offer b{display:inline-block;background:var(--red);color:#fff;font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;margin-right:6px;vertical-align:1px}" +
     ".nx-h{font-size:clamp(38px,6vw,64px)!important;margin-top:12px}" +
     ".nx-intro{font-size:18px;color:var(--char);max-width:640px;margin:16px 0 0}" +
-    "@media (max-width:760px){.nx{grid-template-columns:minmax(0,1fr)}.nx>div{padding:24px}}" +
+    ".nx-set{margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}" +
+    ".nx-set h3{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.05;margin:8px 0 6px}" +
+    ".nx-set>p{margin:0 0 18px;font-size:16px;color:var(--stone)}" +
+    ".nx-set .cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}" +
+    ".nx-set .card{border:1px solid var(--line);background:var(--paper);padding:22px 24px;display:flex;flex-direction:column}" +
+    ".nx-set .card .q{font-family:var(--f-display);font-size:28px;line-height:1.05;margin:8px 0 2px}" +
+    ".nx-set .card .q em{font-style:italic;color:var(--red)}" +
+    ".nx-set .card h4{font:600 15px/1.3 var(--f-body);margin:0 0 8px;color:var(--ink)}" +
+    ".nx-set .card p{font-size:15px;color:var(--char);margin:0 0 16px}" +
+    ".nx-set .card .btn{margin-top:auto;align-self:flex-start}" +
+    "@media (max-width:760px){.nx{grid-template-columns:minmax(0,1fr)}.nx>div{padding:24px}.nx-set .cards2{grid-template-columns:minmax(0,1fr)}}" +
     "@media print{.nx>div{break-inside:avoid}}";
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
 
-  // opts: { diagUrl, intro, heading }  (heading/intro optional)
+  // The free set. Each result shows the other two.
+  var SET = {
+    mettle: { url: "/mettle", q: "Are you <em>fit for this?</em>", name: "The Encore Score™: Mettle", meta: "Free · about 8 minutes",
+      text: "Tests you: whether you're built for working for yourself, and which of five routes to an encore suits you best.", go: "Test my mettle →" },
+    idea: { url: "/score", q: "Is the idea <em>fit for this?</em>", name: "The Encore Score™: Idea", meta: "Free · about 7 minutes",
+      text: "Tests the business you have in mind: how it stacks up across eight areas, and the one constraint most likely to cost you time or money.", go: "Score my idea →" },
+    plan: { url: "/plan/", q: "Will it suit <em>the life you want?</em>", name: "The Encore Plan", meta: "Free · about 15 minutes",
+      text: "Works back from the income you want and the week you want to work to the clients and conversations it takes, month by month.", go: "Build my plan →" }
+  };
+  function setHtml(current) {
+    var keys = Object.keys(SET).filter(function (k) { return k !== current; });
+    if (keys.length === 3) return "";
+    return '<div class="nx-set">' +
+      '<div class="eyebrow label-red">Complete the set · free</div>' +
+      '<h3>Three questions before you commit</h3>' +
+      '<p>Are you fit for this, is the idea fit for this, and will it suit the life you want? You\'ve answered one. These two answer the others.</p>' +
+      '<div class="cards2">' + keys.map(function (k) {
+        var t = SET[k];
+        return '<div class="card"><div class="eyebrow label-red">' + t.meta + '</div><div class="q">' + t.q + '</div><h4>' + t.name + '</h4><p>' + t.text + '</p>' +
+          '<a class="btn btn-red" href="' + t.url + '?src=' + current + '-result">' + t.go + '</a></div>';
+      }).join("") + '</div></div>';
+  }
+
+  // opts: { diagUrl, intro, heading, current }  (heading/intro optional; current = "mettle", "idea" or "plan" adds the rest of the set)
   function html(opts) {
     opts = opts || {};
     var heading = opts.heading || "Two ways to go further. <em>Pick yours.</em>";
@@ -70,8 +104,8 @@
           '<div class="acts"><a class="btn btn-red" href="' + CALL_URL + '" target="_blank" rel="noopener">Book a free half hour →</a><a class="btn-line" href="' + PROGRAMME_URL + '" target="_blank" rel="noopener">About the Programme →</a></div>' +
           '<small>Start with a free half hour, just us, to see whether it\'s right for you. No charge, and definitely no catch.</small>' +
         '</div>' +
-      '</div></div>';
+      '</div>' + (opts.current ? setHtml(opts.current) : '') + '</div>';
   }
 
-  window.EncoreNext = { html: html, CALL_URL: CALL_URL, PROGRAMME_URL: PROGRAMME_URL };
+  window.EncoreNext = { html: html, SET: SET, CALL_URL: CALL_URL, PROGRAMME_URL: PROGRAMME_URL };
 })();
