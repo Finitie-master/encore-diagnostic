@@ -388,7 +388,7 @@ function renderDetails() {
     <div class="f"><label for="lead-fn">First name</label><input type="text" id="lead-fn" autocomplete="given-name" value="${esc(A.name || "")}"></div>
     <div class="f"><label for="lead-em">Email</label><input type="email" id="lead-em" autocomplete="email" value=""></div>
     <div class="err" id="err" role="alert"></div>
-    <span class="hint">We use your details to email you your plan and to add you to Jo's newsletter, along with other free resources. Every email has an unsubscribe link, so you can leave at any time. Your answers are seen only by Jo, never shared or sold, and deleted on request.</span>
+    <span class="hint">We use your details to email you your plan and to add you to Jo's newsletter, along with sending other useful free resources. Every email has an unsubscribe link, so you can leave at any time but we hope you will stay and make the most of all the free resources. Your answers are seen only by Jo, never shared or sold, and deleted on request.</span>
     <div class="nav"><button type="button" class="btn btn-ghost" id="back">← Back</button><button class="btn btn-red" type="submit">Show my plan →</button></div>
   </form>`;
   document.getElementById("back").onclick = () => { step = N - 1; save(); render(); };
