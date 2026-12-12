@@ -4,7 +4,9 @@
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
-// Only people who ticked the consent box also go into the "Newsletter" group.
+// The Scores no longer ask for marketing consent, so respondents join only their results group.
+// The newsletter offer goes in a follow-up email from MailerLite; people who say yes there join "Newsletter".
+// A request that still sends consent: true (e.g. an older cached page) is added to "Newsletter" as before.
 // Needs the MAILERLITE_API_KEY environment variable in Netlify.
 
 const API = "https://connect.mailerlite.com/api";
