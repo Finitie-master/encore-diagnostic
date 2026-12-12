@@ -45,9 +45,22 @@ test("Mettle payload goes to its own group with mettle fields", async () => {
   assert.equal(sub.fields.mettle_score, 72);
   assert.equal(sub.fields.mettle_route, "Partnering up");
   assert.equal(sub.fields.encore_source, "instagram");
-  assert.equal(sub.groups.length, 1, "no consent, so no Newsletter group");
+  assert.equal(sub.groups.length, 2, "everyone joins the Newsletter; they opt out by unsubscribing");
   const made = log.filter((l) => l.path === "/fields" && l.method === "POST").map((l) => l.body.name);
   assert.ok(made.includes("mettle_route") && !made.includes("encore_building"));
+});
+
+test("Encore Plan payload joins its own group and the Newsletter, with plan fields", async () => {
+  const { res, log } = await call({ quiz: "plan", email: "a@b.co", first_name: "Ann", goal: 75000, tier: "happy", revenue: 6650, clients: "17", conversations: "2", fits: "yes", offers: "Review; Workshop", source: "webinar" });
+  assert.equal(res.ok, true);
+  const groups = log.filter((l) => l.path === "/groups").map((l) => l.body.name);
+  assert.deepEqual(groups, ["Encore Plan results", "Newsletter"]);
+  const sub = log.find((l) => l.path === "/subscribers").body;
+  assert.equal(sub.groups.length, 2);
+  assert.equal(sub.fields.plan_goal, 75000);
+  assert.equal(sub.fields.plan_revenue, 6650);
+  assert.equal(sub.fields.plan_fits, "yes");
+  assert.equal(sub.fields.encore_source, "webinar");
 });
 
 test("Toolkit Licence payload joins its own group, never the Newsletter, and returns the download link", async () => {

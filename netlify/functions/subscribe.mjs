@@ -1,12 +1,12 @@
 // Adds an Encore Score respondent to MailerLite. Handles both scores:
 //  - The Encore Score: Idea (/score, the default when no "quiz" is sent): joins "Encore Score results".
 //  - The Encore Score: Mettle (/mettle, sends quiz: "mettle"): joins "Encore Mettle Score results".
+//  - The Encore Plan (/plan, sends quiz: "plan"): joins "Encore Plan results".
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
-// The Scores no longer ask for marketing consent, so respondents join only their results group.
-// The newsletter offer goes in a follow-up email from MailerLite; people who say yes there join "Newsletter".
-// A request that still sends consent: true (e.g. an older cached page) is added to "Newsletter" as before.
+// Everyone who completes a Score or the Plan also joins the "Newsletter" group (no consent box; they
+// opt out with the unsubscribe link in any email). Toolkit Licence sign-ups never join it.
 // Needs the MAILERLITE_API_KEY environment variable in Netlify.
 
 const API = "https://connect.mailerlite.com/api";
@@ -49,6 +49,23 @@ const QUIZZES = {
       mettle_constraint: clip(d.constraint, 100),
       mettle_action: clip(d.action, 500),
       mettle_stage: clip(d.stage, 120),
+      encore_source: clip(d.source, 60),
+    }),
+  },
+  plan: {
+    group: "Encore Plan results",
+    fields: {
+      plan_goal: "number", plan_tier: "text", plan_revenue: "number", plan_clients: "text",
+      plan_conversations: "text", plan_fits: "text", plan_offers: "text", encore_source: "text",
+    },
+    map: (d) => ({
+      plan_goal: Number(d.goal) || 0,
+      plan_tier: clip(d.tier, 20),
+      plan_revenue: Number(d.revenue) || 0,
+      plan_clients: clip(d.clients, 20),
+      plan_conversations: clip(d.conversations, 20),
+      plan_fits: clip(d.fits, 5),
+      plan_offers: clip(d.offers, 300),
       encore_source: clip(d.source, 60),
     }),
   },
@@ -112,7 +129,7 @@ export default async (req) => {
   if (d.bot) return Response.json({ ok: true }); // honeypot
   const email = String(d.email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Response.json({ ok: false, error: "bad_email" }, { status: 400 });
-  const quiz = d.quiz === "mettle" ? "mettle" : d.quiz === "licence" ? "licence" : "idea";
+  const quiz = ["mettle", "plan", "licence"].includes(d.quiz) ? d.quiz : "idea";
 
   if (quiz === "licence") {
     if (d.agree !== true || !String(d.full_name || "").trim()) {
@@ -123,7 +140,7 @@ export default async (req) => {
   try {
     const ids = await setup(quiz, key);
     const groups = [ids.results];
-    if (quiz !== "licence" && d.consent === true) groups.push(ids.newsletter);
+    if (quiz !== "licence") groups.push(ids.newsletter);
     const name = quiz === "licence" ? clip(d.full_name, 100) : clip(d.first_name, 100);
     await ml("/subscribers", key, {
       method: "POST",

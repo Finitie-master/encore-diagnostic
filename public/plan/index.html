@@ -57,7 +57,7 @@ h2.sec{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,5vw,50p
 .row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .row2.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .f label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-textarea,input[type=text],input[type=number],input[type=month],select{width:100%;font:500 17px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:0;padding:11px 13px}
+textarea,input[type=text],input[type=email],input[type=number],input[type=month],select{width:100%;font:500 17px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:0;padding:11px 13px}
 textarea{min-height:84px;resize:vertical}
 textarea:focus,input:focus,select:focus{border-color:var(--ink);outline:none}
 input::placeholder,textarea::placeholder{color:#B5B0A8;opacity:1}
@@ -219,6 +219,13 @@ table.t td.over{color:var(--red);font-weight:700}
 
 <main class="panel wrap"><div class="inner" id="app"></div></main>
 
+<!-- Netlify Forms: static copy so Netlify detects the form at deploy time -->
+<form name="encore-plan" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="first_name"><input name="email"><input name="goal"><input name="tier">
+  <input name="revenue_month"><input name="clients_year"><input name="conversations_week"><input name="delivery_days">
+  <input name="days_per_week"><input name="offers"><input name="source">
+</form>
+
 <footer class="foot wrap"><div class="inner">
   <span>© The Encore Partnership™ · The Encore Plan</span>
   <a href="https://theencorepartnership.com">theencorepartnership.com</a>
@@ -235,7 +242,7 @@ const hero = document.getElementById("hero"), HERO0 = hero.innerHTML;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let A, step = -1, wi = null;
 try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); A = saved && saved.A ? saved.A : defaults(); step = saved && Number.isInteger(saved.step) ? saved.step : -1; } catch (e) { A = defaults(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ A, step })); } catch (e) {} };
+const save = () => { if (step >= 0 && step < N && A) delete A._sample; try { localStorage.setItem(KEY, JSON.stringify({ A, step })); } catch (e) {} };
 
 // ---------- field helpers ----------
 const val = k => A[k] ?? "";
@@ -313,7 +320,7 @@ function render() {
   app.className = step >= N ? "inner wide res" : "inner";
   if (step < N && hero.hasAttribute("data-sheet")) { hero.innerHTML = HERO0; hero.removeAttribute("data-sheet"); }
   if (step < 0) return renderWelcome();
-  if (step >= N) return renderResults();
+  if (step >= N) return (A.email || A._sample) ? renderResults() : renderDetails();
   const S = STEPS[step];
   app.innerHTML = `<div class="progress"><div class="bar"><i style="width:${(step + 1) / (N + 1) * 100}%"></i></div><span class="count">Step ${step + 1} of ${N}</span></div>
   <nav class="jump" aria-label="Jump to a step">${STEPS.map((x, i) => `<button type="button" data-jump="${i}" class="${i === step ? "now" : (stepDone(i) && visited.has(i) ? "done" : "")}" ${i === step ? 'aria-current="step"' : ""} title="${esc(x.title)}">${String(i + 1).padStart(2, "0")} ${esc(x.title)}</button>`).join("")}<button type="button" class="go" data-jump="${N}">See my plan →</button></nav>
@@ -328,13 +335,13 @@ const visited = new Set();
 const hasAnswers = () => !!(String(A.goalHappy ?? "").trim() || (A.offers || []).some(o => String(o.price ?? "").trim()));
 function renderWelcome() {
   app.innerHTML = `<div class="welcome"><div class="eyebrow red">About 15 minutes</div><h2 class="sec">From the income you want to what you do on Monday</h2>
-  <p class="sec-intro">Seven short steps. Your answers save on this device as you go and aren't sent anywhere, so have a rough go now and refine it as you learn. You can jump between steps in any order.</p>
+  <p class="sec-intro">Seven short steps. Your answers save on this device as you go, so have a rough go now and refine it as you learn. Before your plan appears, we'll ask where to email you a copy. You can jump between steps in any order.</p>
   <div class="grid3"><div><span class="mono red">01</span><h3>Your number and your week</h3><p>What you want to earn, and the time you actually want to give it.</p></div>
   <div><span class="mono red">02</span><h3>Your offers and how you sell</h3><p>What you'll sell, at what price, and how conversations turn into clients.</p></div>
   <div><span class="mono red">03</span><h3>Your plan</h3><p>Twelve months, four 90-day sections, weekly activity, and honest reality checks.</p></div></div>
   <div class="nav" style="justify-content:flex-start"><button class="btn btn-red" id="begin">${hasAnswers() ? "Carry on →" : "Start →"}</button><button class="btn btn-line" id="sample">See a sample plan</button></div></div>`;
   document.getElementById("begin").onclick = () => { step = 0; save(); render(); };
-  document.getElementById("sample").onclick = () => { if (hasAnswers() && !confirm("Replace your answers with the sample?")) return; A = JSON.parse(JSON.stringify(SAMPLE)); step = N; save(); render(); };
+  document.getElementById("sample").onclick = () => { if (hasAnswers() && !confirm("Replace your answers with the sample?")) return; A = JSON.parse(JSON.stringify(SAMPLE)); A._sample = true; step = N; save(); render(); };
 }
 
 function bind() {
@@ -369,6 +376,46 @@ function go(i) {
     }
   }
   step = i; save(); render();
+}
+
+// ---------- email step (same as the Encore Scores) ----------
+const SOURCE = (() => { try { const u = new URLSearchParams(location.search); return (u.get("utm_source") || u.get("src") || u.get("ref") || (document.referrer ? new URL(document.referrer).hostname : "direct")).slice(0, 60); } catch (e) { return "direct"; } })();
+function renderDetails() {
+  app.innerHTML = `<div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="count">Done</span></div>
+  <div class="eyebrow red">Your plan is ready</div><h2 class="sec">Where should we send your Encore Plan?</h2>
+  <p class="sec-intro">You'll see your plan on the next screen, and we'll email you a copy.</p>
+  <form id="lead" novalidate style="display:grid;gap:16px">
+    <div class="f"><label for="lead-fn">First name</label><input type="text" id="lead-fn" autocomplete="given-name" value="${esc(A.name || "")}"></div>
+    <div class="f"><label for="lead-em">Email</label><input type="email" id="lead-em" autocomplete="email" value=""></div>
+    <div class="err" id="err" role="alert"></div>
+    <span class="hint">We use your details to email you your plan and to add you to Jo's newsletter, along with other free resources. Every email has an unsubscribe link, so you can leave at any time. Your answers are seen only by Jo, never shared or sold, and deleted on request.</span>
+    <div class="nav"><button type="button" class="btn btn-ghost" id="back">← Back</button><button class="btn btn-red" type="submit">Show my plan →</button></div>
+  </form>`;
+  document.getElementById("back").onclick = () => { step = N - 1; save(); render(); };
+  document.getElementById("lead").onsubmit = (e) => {
+    e.preventDefault();
+    const fn = document.getElementById("lead-fn").value.trim(), em = document.getElementById("lead-em").value.trim();
+    const err = document.getElementById("err");
+    if (!fn) { err.textContent = "Please add your first name so we can personalise your plan."; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = "Please enter a valid email address, for example jo@example.com."; return; }
+    A.name = fn; A.email = em; save(); saveLead(); render();
+  };
+  window.scrollTo({ top: 0 });
+}
+function saveLead() {
+  try {
+    const p = plan(A, A.tier || "happy");
+    const f = { "form-name": "encore-plan", "bot-field": "", first_name: A.name, email: A.email,
+      goal: String(goalFor(p.tier) || ""), tier: p.tier, revenue_month: String(Math.round(p.R || 0)),
+      clients_year: String(whole(p.yearClients)), conversations_week: String(round1(p.full.convPerWeek)),
+      delivery_days: `${round1(p.full.days)} of ${round1(p.deliveryAvail)}`, days_per_week: String(A.daysPerWeek ?? ""),
+      offers: (p.offers || []).map(o => o.name).join("; "), source: SOURCE };
+    fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(f).toString() }).catch(() => {});
+    fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      quiz: "plan", first_name: A.name, email: A.email, goal: goalFor(p.tier), tier: p.tier, revenue: Math.round(p.R || 0),
+      clients: f.clients_year, conversations: f.conversations_week, fits: p.full.days <= p.deliveryAvail + 0.05 ? "yes" : "no",
+      offers: f.offers, source: SOURCE }) }).catch(() => {});
+  } catch (e) {}
 }
 
 // ---------- results ----------
