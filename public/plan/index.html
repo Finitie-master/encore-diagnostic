@@ -234,7 +234,9 @@ const app = document.getElementById("app");
 const hero = document.getElementById("hero"), HERO0 = hero.innerHTML;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let A, step = -1, wi = null;
-try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); A = saved && saved.A ? saved.A : defaults(); step = saved && Number.isInteger(saved.step) ? saved.step : -1; } catch (e) { A = defaults(); }
+// A visit never reopens on the sample: if the saved answers are the sample (viewed earlier in this browser), start fresh.
+const isSample = a => !!a && (a.sampleView === true || (a.name === SAMPLE.name && a.goalHappy === SAMPLE.goalHappy && a.wontDo === SAMPLE.wontDo));
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && isSample(saved.A)) { localStorage.removeItem(KEY); A = defaults(); step = -1; } else { A = saved && saved.A ? saved.A : defaults(); step = saved && Number.isInteger(saved.step) ? saved.step : -1; } } catch (e) { A = defaults(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ A, step })); } catch (e) {} };
 
 // ---------- field helpers ----------
