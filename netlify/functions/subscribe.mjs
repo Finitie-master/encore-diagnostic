@@ -3,6 +3,8 @@
 //  - The Encore Score: Mettle (/mettle, sends quiz: "mettle"): joins "Encore Mettle Score results".
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
+//  - The Encore Plan (/plan/, quiz: "plan"): joins "Encore Plan results".
+//  - The Blueprint page (/blueprint/, quiz: "blueprint"): joins "Encore Blueprint downloads".
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
 // Only people who ticked the consent box also go into the "Newsletter" group.
 // Needs the MAILERLITE_API_KEY environment variable in Netlify.
@@ -50,6 +52,28 @@ const QUIZZES = {
       encore_source: clip(d.source, 60),
     }),
   },
+  // The Encore Plan (/plan/, sends quiz: "plan").
+  plan: {
+    group: "Encore Plan results",
+    fields: {
+      plan_goal: "text", plan_tier: "text", plan_days: "text", plan_revenue_month: "text",
+      plan_clients_year: "number", plan_conversations_week: "text", plan_fits: "text", plan_offers: "text",
+      encore_source: "text",
+    },
+    map: (d) => ({
+      plan_goal: clip(d.goal, 20),
+      plan_tier: clip(d.tier, 20),
+      plan_days: clip(d.days, 10),
+      plan_revenue_month: clip(d.revenue_month, 20),
+      plan_clients_year: Number(d.clients_year) || 0,
+      plan_conversations_week: clip(d.conversations_week, 10),
+      plan_fits: clip(d.fits, 40),
+      plan_offers: clip(d.offers, 300),
+      encore_source: clip(d.source, 60),
+    }),
+  },
+  // The Encore Blueprint PDF (/blueprint/, sends quiz: "blueprint").
+  blueprint: { group: "Encore Blueprint downloads", fields: { encore_source: "text" }, map: (d) => ({ encore_source: clip(d.source, 60) }) },
   // Programme members accepting the Toolkit Licence (/toolkit, sends quiz: "licence").
   // Never joins the Newsletter. The reply carries the download link, so it isn't in the page source.
   licence: {
@@ -110,7 +134,7 @@ export default async (req) => {
   if (d.bot) return Response.json({ ok: true }); // honeypot
   const email = String(d.email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Response.json({ ok: false, error: "bad_email" }, { status: 400 });
-  const quiz = d.quiz === "mettle" ? "mettle" : d.quiz === "licence" ? "licence" : "idea";
+  const quiz = Object.hasOwn(QUIZZES, d.quiz) ? d.quiz : "idea";
 
   if (quiz === "licence") {
     if (d.agree !== true || !String(d.full_name || "").trim()) {
