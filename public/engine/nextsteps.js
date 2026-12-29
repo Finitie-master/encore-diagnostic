@@ -6,7 +6,7 @@
 (function () {
   var CALL_URL = "https://calendar.app.google/BFMnsuQPBoSExbSV6";
   // The free community's sign-up page (waiting list until it opens in January).
-  var CLUB_URL = "https://encore-clubhouse.netlify.app/";
+  var CLUB_URL = "https://diagnostic.theencorepartnership.com/clubhouse/";
   // Change this to the Programme page on the website once there is one.
   var PROGRAMME_URL = "https://theencorepartnership.com";
 

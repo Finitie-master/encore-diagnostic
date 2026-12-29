@@ -12,12 +12,12 @@ test("nextsteps.js parses and builds the block", () => {
   assert.ok(html.includes("Get my full diagnostic") && html.includes("Book a free half hour"));
   for (const current of ["mettle", "idea", "plan"]) {
     const end = ctx.window.EncoreNext.html({ current }).split("nx-end")[1];
-    assert.ok(end.includes("Book my 30-minute call") && end.includes(`encore-clubhouse.netlify.app/?src=${current}-report`), current);
+    assert.ok(end.includes("Book my 30-minute call") && end.includes(`diagnostic.theencorepartnership.com/clubhouse/?src=${current}-report`), current);
   }
 });
 
 test("inline scripts on every page parse", () => {
-  for (const page of ["score", "mettle", "start", "free", "blueprint", "toolkit", "plan"]) {
+  for (const page of ["score", "mettle", "start", "free", "blueprint", "clubhouse", "toolkit", "plan"]) {
     const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
     const scripts = [...html.matchAll(/<script(?![^>]*src=)([^>]*)>([\s\S]*?)<\/script>/g)];
     assert.ok(scripts.length > 0, page);
@@ -43,4 +43,11 @@ test("/free/ links to all three tools and asks for no email itself", () => {
   const html = readFileSync(new URL("../public/free/index.html", import.meta.url), "utf8");
   for (const t of ["/mettle/", "/score/", "/plan/"]) assert.ok(html.includes(`data-score="${t}"`), t);
   assert.ok(!html.includes("<form"));
+});
+
+test("Clubhouse page: boxes start unticked, Netlify sees the form, no old dates or addresses", () => {
+  const html = readFileSync(new URL("../public/clubhouse/index.html", import.meta.url), "utf8");
+  assert.match(html, /<form[^>]*name="encore-clubhouse"[^>]*data-netlify="true"/);
+  for (const b of html.match(/<input type="checkbox"[^>]*>/g)) assert.ok(!/checked/.test(b));
+  assert.ok(!/December|clubhouse-join|assets\//.test(html));
 });
