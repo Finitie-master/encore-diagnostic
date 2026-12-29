@@ -93,3 +93,18 @@ test("Plan payload goes to its own group with plan fields", async () => {
   assert.equal(sub.fields.plan_goal, "£70,000");
   assert.equal(sub.groups.length, 1, "no tick, so no Newsletter group");
 });
+
+test("Clubhouse sign-ups join the waiting room only, and a number is kept only with the WhatsApp tick", async () => {
+  const base = { quiz: "clubhouse", email: "a@b.co", first_name: "Ann", consent: true, stage: "Just started", challenge: "Price?", source: "linkedin" };
+  const yes = await call({ ...base, whatsapp: "07700 900123", whatsapp_consent: true });
+  const sub = yes.log.find((l) => l.path === "/subscribers").body;
+  assert.equal(yes.log.find((l) => l.path === "/groups").body.name, "Encore Clubhouse waiting room");
+  assert.equal(sub.groups.length, 1, "never the Newsletter");
+  assert.equal(sub.fields.phone, "+447700900123");
+  assert.match(sub.fields.whatsapp_consent, /^yes \d{4}-/);
+  const no = await call({ ...base, whatsapp: "07700 900123", whatsapp_consent: false });
+  assert.ok(!("phone" in no.log.find((l) => l.path === "/subscribers").body.fields));
+  const none = await call({ ...base, consent: false });
+  assert.equal(none.res.ok, false);
+  assert.equal(none.log.length, 0);
+});

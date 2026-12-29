@@ -4,6 +4,8 @@
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
 //  - The Encore Plan (/plan/, quiz: "plan"): joins "Encore Plan results".
+//  - The Clubhouse waiting list (/clubhouse/, quiz: "clubhouse"): joins "Encore Clubhouse waiting room", never
+//    the Newsletter (the box on that page covers Clubhouse news only). Keeps a phone number only with the WhatsApp tick.
 //  - The Blueprint page (/blueprint/, quiz: "blueprint"): joins "Encore Blueprint downloads".
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
 // Only people who ticked the consent box also go into the "Newsletter" group.
@@ -12,6 +14,16 @@
 const API = "https://connect.mailerlite.com/api";
 const NEWSLETTER_GROUP = "Newsletter";
 const clip = (v, n = 1000) => String(v ?? "").slice(0, n);
+
+// UK numbers without a country code become +44...
+function phone(v) {
+  const t = clip(v, 30).replace(/\(0\)/, "").replace(/[^\d+]/g, "");
+  if (!t) return "";
+  if (t.startsWith("+")) return t;
+  if (t.startsWith("00")) return "+" + t.slice(2);
+  if (t.startsWith("0")) return "+44" + t.slice(1);
+  return t.startsWith("44") ? "+" + t : "+44" + t;
+}
 
 const QUIZZES = {
   idea: {
@@ -74,6 +86,19 @@ const QUIZZES = {
   },
   // The Encore Blueprint PDF (/blueprint/, sends quiz: "blueprint").
   blueprint: { group: "Encore Blueprint downloads", fields: { encore_source: "text" }, map: (d) => ({ encore_source: clip(d.source, 60) }) },
+  // The Clubhouse waiting list (/clubhouse/, sends quiz: "clubhouse"). "phone" is a built-in MailerLite field.
+  clubhouse: {
+    group: "Encore Clubhouse waiting room",
+    fields: { clubhouse_stage: "text", clubhouse_question: "text", whatsapp_consent: "text", encore_source: "text" },
+    map: (d) => {
+      const f = { clubhouse_stage: clip(d.stage, 40), clubhouse_question: clip(d.challenge, 1000), encore_source: clip(d.source, 60) };
+      if (d.whatsapp_consent === true && phone(d.whatsapp)) {
+        f.phone = phone(d.whatsapp);
+        f.whatsapp_consent = `yes ${new Date().toISOString().slice(0, 10)}`;
+      }
+      return f;
+    },
+  },
   // Programme members accepting the Toolkit Licence (/toolkit, sends quiz: "licence").
   // Never joins the Newsletter. The reply carries the download link, so it isn't in the page source.
   licence: {
@@ -142,10 +167,12 @@ export default async (req) => {
     }
   }
 
+  if (quiz === "clubhouse" && d.consent !== true) return Response.json({ ok: false, error: "no_consent" }, { status: 400 });
+
   try {
     const ids = await setup(quiz, key);
     const groups = [ids.results];
-    if (quiz !== "licence" && d.consent === true) groups.push(ids.newsletter);
+    if (quiz !== "licence" && quiz !== "clubhouse" && d.consent === true) groups.push(ids.newsletter);
     const name = quiz === "licence" ? clip(d.full_name, 100) : clip(d.first_name, 100);
     await ml("/subscribers", key, {
       method: "POST",
