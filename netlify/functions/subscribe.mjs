@@ -3,7 +3,7 @@
 //  - The Encore Score: Mettle (/mettle, sends quiz: "mettle"): joins "Encore Mettle Score results".
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
-//  - The free tools page (/free/, quiz: "tools"): joins "Encore free tools".
+//  - The Encore Plan (/plan/, quiz: "plan"): joins "Encore Plan results".
 //  - The Blueprint page (/blueprint/, quiz: "blueprint"): joins "Encore Blueprint downloads".
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
 // Only people who ticked the consent box also go into the "Newsletter" group.
@@ -52,8 +52,26 @@ const QUIZZES = {
       encore_source: clip(d.source, 60),
     }),
   },
-  // One sign-up for all three free tools (/free/, sends quiz: "tools").
-  tools: { group: "Encore free tools", fields: { encore_source: "text" }, map: (d) => ({ encore_source: clip(d.source, 60) }) },
+  // The Encore Plan (/plan/, sends quiz: "plan").
+  plan: {
+    group: "Encore Plan results",
+    fields: {
+      plan_goal: "text", plan_tier: "text", plan_days: "text", plan_revenue_month: "text",
+      plan_clients_year: "number", plan_conversations_week: "text", plan_fits: "text", plan_offers: "text",
+      encore_source: "text",
+    },
+    map: (d) => ({
+      plan_goal: clip(d.goal, 20),
+      plan_tier: clip(d.tier, 20),
+      plan_days: clip(d.days, 10),
+      plan_revenue_month: clip(d.revenue_month, 20),
+      plan_clients_year: Number(d.clients_year) || 0,
+      plan_conversations_week: clip(d.conversations_week, 10),
+      plan_fits: clip(d.fits, 40),
+      plan_offers: clip(d.offers, 300),
+      encore_source: clip(d.source, 60),
+    }),
+  },
   // The Encore Blueprint PDF (/blueprint/, sends quiz: "blueprint").
   blueprint: { group: "Encore Blueprint downloads", fields: { encore_source: "text" }, map: (d) => ({ encore_source: clip(d.source, 60) }) },
   // Programme members accepting the Toolkit Licence (/toolkit, sends quiz: "licence").

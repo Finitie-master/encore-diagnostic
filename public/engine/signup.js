@@ -1,17 +1,5 @@
-// One sign-up for the free tools (/free/) and the Blueprint (/blueprint/).
-// Remembers the person's first name and email on their own device for 30 days, so the Scores can go
-// straight to the result without asking again. Plain script: window.EncoreLead.
+// The sign-up form on the Blueprint page (/blueprint/). Plain script: window.EncoreLead.
 (function () {
-  var KEY = "encore-lead-v1", DAYS = 30;
-  function get() {
-    try {
-      var l = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (!l || !l.email || !l.name || Date.now() - l.at > DAYS * 864e5) return null;
-      return l;
-    } catch (e) { return null; }
-  }
-  function save(l) { try { localStorage.setItem(KEY, JSON.stringify({ name: l.name, email: l.email, consent: !!l.consent, at: Date.now() })); } catch (e) {} }
-  function clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function source(fallback) {
     try {
       var q = new URLSearchParams(location.search), s = q.get("src") || q.get("utm_source");
@@ -36,10 +24,9 @@
       fetch("/", { method: "POST", keepalive: true, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(backup).toString() }).catch(function () {});
       fetch("/api/subscribe", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quiz: opts.quiz, first_name: name, email: email, consent: lead.consent, source: opts.src, bot: bot }) }).catch(function () {});
-      save(lead);
       btn.disabled = false;
       opts.onDone(lead);
     });
   }
-  window.EncoreLead = { get: get, save: save, clear: clear, source: source, wire: wire };
+  window.EncoreLead = { source: source, wire: wire };
 })();

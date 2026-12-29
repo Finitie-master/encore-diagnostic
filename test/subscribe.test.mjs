@@ -72,8 +72,8 @@ test("Toolkit Licence is refused without the tick or a name", async () => {
   assert.equal(b.res.ok, false);
 });
 
-test("Free tools and Blueprint sign-ups join their own group, and the Newsletter only with the tick", async () => {
-  for (const [quiz, group] of [["tools", "Encore free tools"], ["blueprint", "Encore Blueprint downloads"]]) {
+test("Blueprint sign-ups join their own group, and the Newsletter only with the tick", async () => {
+  for (const [quiz, group] of [["blueprint", "Encore Blueprint downloads"]]) {
     const no = await call({ quiz, email: "a@b.co", first_name: "Ann", consent: false, source: "linkedin" });
     assert.equal(no.res.ok, true);
     assert.equal(no.log.find((l) => l.path === "/groups").body.name, group);
@@ -83,4 +83,13 @@ test("Free tools and Blueprint sign-ups join their own group, and the Newsletter
     const yes = await call({ quiz, email: "a@b.co", first_name: "Ann", consent: true, source: "linkedin" });
     assert.equal(yes.log.find((l) => l.path === "/subscribers").body.groups.length, 2);
   }
+});
+
+test("Plan payload goes to its own group with plan fields", async () => {
+  const { res, log } = await call({ quiz: "plan", email: "a@b.co", first_name: "Ann", consent: false, goal: "£70,000", tier: "Happy", days: "4", revenue_month: "£6,233", clients_year: 16, conversations_week: "1.9", fits: "Fits your week", offers: "Ops review", source: "linkedin" });
+  assert.equal(res.ok, true);
+  const sub = log.find((l) => l.path === "/subscribers").body;
+  assert.equal(log.find((l) => l.path === "/groups").body.name, "Encore Plan results");
+  assert.equal(sub.fields.plan_goal, "£70,000");
+  assert.equal(sub.groups.length, 1, "no tick, so no Newsletter group");
 });

@@ -206,7 +206,7 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
   <a href="https://theencorepartnership.com">theencorepartnership.com</a>
 </div></footer>
 
-<script src="/engine/unlock.js"></script>
+<script src="/engine/signup.js"></script>
 <script>
 // Where the "About the Programme" buttons go. Change this one line if the sales page moves.
 var PROGRAMME_URL = "https://theencorepartnership.com";
@@ -216,7 +216,6 @@ var PROGRAMME_URL = "https://theencorepartnership.com";
   document.querySelectorAll("[data-main]").forEach(function(a){ a.href = PROGRAMME_URL; });
   $("tools").href = "/free/?src=blueprint-page";
   var form = $("unlock"); form.elements.source.value = src;
-  var known = L.get(); if (known) { form.elements.first_name.value = known.name; form.elements.email.value = known.email; }
   L.wire(form, { quiz: "blueprint", formName: "encore-blueprint", src: src, onDone: function(lead){
     $("unlock-box").hidden = true; $("opened").hidden = false;
     $("hello").textContent = "Here you go, " + lead.name + ". Your Blueprint is ready.";

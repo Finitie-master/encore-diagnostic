@@ -30,11 +30,17 @@ test("inline scripts on every page parse", () => {
   }
 });
 
-test("sign-up pages: consent box starts unticked and the form is detected by Netlify", () => {
-  for (const [page, name] of [["free", "encore-free-tools"], ["blueprint", "encore-blueprint"]]) {
+test("Blueprint page: consent box starts unticked and the form is detected by Netlify", () => {
+  for (const [page, name] of [["blueprint", "encore-blueprint"]]) {
     const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
     assert.match(html, new RegExp(`<form[^>]*name="${name}"[^>]*data-netlify="true"`));
     const box = html.match(/<input type="checkbox" name="consent"[^>]*>/)[0];
     assert.ok(!/checked/.test(box), page);
   }
+});
+
+test("/free/ links to all three tools and asks for no email itself", () => {
+  const html = readFileSync(new URL("../public/free/index.html", import.meta.url), "utf8");
+  for (const t of ["/mettle/", "/score/", "/plan/"]) assert.ok(html.includes(`data-score="${t}"`), t);
+  assert.ok(!html.includes("<form"));
 });

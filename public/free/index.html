@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap">
 <style>
-/* Free tools landing page: one sign-up opens all three. Free Scores look: dark band with the dune photo (never tinted), white panel with rounded top, dark close. */
+/* Landing page for the three free tools. Photos are never tinted. */
 :root{
   --ink:#000;--paper:#fff;--red:#DD1D13;--red-deep:#B8160E;--stone:#5F5C57;--mist:#EAEAE9;--fog:#F7F7F7;--char:#2B2B2B;--line:#D9D8D5;
   --f-display:"Instrument Serif","Aperitif Serif Regular",Georgia,serif;
@@ -50,36 +50,9 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
 .panel>.inner{padding-block:72px 96px}
 .sec{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.6vw,52px);line-height:1.02;margin:10px 0 0;text-wrap:balance}
 .sec-intro{color:var(--stone);max-width:620px;margin:16px 0 0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
-@media (max-width:1060px){.cards{grid-template-columns:1fr 1fr}}
-.card{border:1px solid var(--line);padding:34px 32px 32px;display:flex;flex-direction:column}
-.card .num{font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--red)}
-.card h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,3.6vw,42px);line-height:.98;margin:14px 0 0}
-.card h3 em{font-style:italic;text-transform:none;color:var(--red)}
-.card .ask{font:600 20px/1.3 var(--f-body);margin:18px 0 0}
-.card .meta{font:400 13px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--stone);margin:14px 0 0}
-.card p.body{color:var(--char);margin:18px 0 28px;flex:1}
-.card .btn{align-self:flex-start}
 .which{background:var(--fog);padding:28px 32px;margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
 .which b.mono{color:var(--red);font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
 .which p{margin:0;color:var(--char)}
-.gate{background:var(--fog);padding:34px 32px;margin-top:40px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start;scroll-margin-top:24px}
-.gate h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,3.6vw,42px);line-height:1.04;margin:10px 0 0}
-.gate h2 em{color:var(--red)}
-.gate .txt p{margin:14px 0 0;color:var(--char)}
-.field{margin:0 0 16px}
-.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-.field input{width:100%;border:1px solid #8C877F;border-radius:0;background:var(--paper);color:var(--ink);font:400 17px/1.3 var(--f-body);padding:13px 14px}
-.field input:focus-visible,.btn:focus-visible,.check input:focus-visible,.textbtn:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.check{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15px;line-height:1.45;color:var(--char);cursor:pointer}
-.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
-.err{color:var(--red-deep);font-size:15px;min-height:24px;margin:8px 0}
-.fine{font-size:14px;line-height:1.5;color:var(--stone);margin:14px 0 0}
-.hp{position:absolute;left:-9999px}
-.open{border-left:4px solid var(--red);background:var(--fog);padding:22px 26px;margin-top:40px}
-.open p{margin:0}.open p+p{margin-top:6px;font-size:15px;color:var(--stone)}
-.textbtn{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-[hidden]{display:none!important}
 .small{font-size:15px;color:var(--stone);margin:24px 0 0}
 .close{color:var(--paper)}
 .close .inner{padding-block:84px 88px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:end}
@@ -94,18 +67,60 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
 @media (max-width:860px){
   .hero .inner{grid-template-columns:1fr;gap:36px;padding-block:12px 110px}
   .hero-photo{aspect-ratio:4/3}
-  .cards{grid-template-columns:1fr}
-  .close .inner{grid-template-columns:1fr;align-items:start;gap:32px}
+    .close .inner{grid-template-columns:1fr;align-items:start;gap:32px}
 }
 @media (max-width:860px){
-  .gate{grid-template-columns:1fr;gap:24px;padding:28px 22px}
 }
 @media (max-width:520px){
-  .card{padding:28px 22px 24px}
-  .which{grid-template-columns:1fr;gap:8px;padding:24px 22px}
+    .which{grid-template-columns:1fr;gap:8px;padding:24px 22px}
   .toplink{display:none}
   :root{--radius-panel:40px}
 }
+
+.ask3{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid #3a3733;max-width:540px}
+.ask3 a{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;padding:15px 0;border-bottom:1px solid #3a3733;color:var(--paper);text-decoration:none}
+.ask3 .n,.ask3 .t{font:500 13px/1.2 var(--f-mono);letter-spacing:.04em}
+.ask3 .n{color:#FF6A60}.ask3 .t{color:#BDB7AE}
+.ask3 b{font-family:var(--f-display);font-weight:400;font-size:27px;line-height:1.1}
+.ask3 b em{color:#FF6A60}
+.ask3 a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.tool{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:72px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.tool:first-of-type{border-top:0;padding-top:56px}
+.tool:nth-of-type(even) .shot{order:-1}
+.tool .big{font-family:var(--f-display);font-weight:400;font-size:clamp(42px,5.6vw,66px);line-height:.98;margin:14px 0 0;text-transform:uppercase;text-wrap:balance}
+.tool .big em{text-transform:none;color:var(--red)}
+.tool .name{font:600 17px/1.4 var(--f-body);margin:16px 0 0}
+.tool .name span{font:400 13px/1.4 var(--f-mono);letter-spacing:.04em;color:var(--stone);display:block;margin-top:4px;text-transform:uppercase}
+.tool p.body{color:var(--char);margin:16px 0 0}
+.tool ul{list-style:none;margin:18px 0 26px;padding:0;display:grid;gap:9px}
+.tool li{display:grid;grid-template-columns:18px 1fr;gap:10px;color:var(--char);font-size:17px}
+.tool li::before{content:"";width:8px;height:8px;background:var(--red);margin-top:9px}
+.shot{margin:0;background:var(--fog);padding:28px 28px 16px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.shot figcaption{font:400 13px/1.4 var(--f-mono);color:var(--stone);margin-top:12px}
+.start{background:var(--ink);color:var(--paper);display:grid;grid-template-columns:.8fr 1.2fr;margin-top:8px}
+.start img{display:block;width:100%;height:100%;object-fit:cover}
+.start .in{padding:44px 44px 40px}
+.start .sec{color:var(--paper)}
+.start dl{margin:22px 0 0}
+.start dt{font:600 17px/1.4 var(--f-body);border-top:1px solid #3a3733;padding-top:14px}
+.start dd{margin:2px 0 14px;color:#D6D0C8}
+.start dd a{color:var(--paper);text-underline-offset:3px}
+.quote{margin:34px 0 0;padding:0 0 0 22px;border-left:3px solid var(--red);max-width:600px}
+.quote p{font-family:var(--f-display);font-size:25px;line-height:1.3;color:var(--paper);margin:0}
+.quote footer{font-size:15px;color:#BDB7AE;margin-top:12px}
+.club{border-top:1px solid #2a2a2a;color:var(--paper)}
+.club .inner{padding-block:44px;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.club p{margin:0;max-width:640px;color:#D6D0C8}.club b{color:var(--paper)}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media (max-width:860px){
+  .tool{grid-template-columns:1fr;gap:32px;padding:56px 0}
+  .tool:nth-of-type(even) .shot{order:0}
+  .start{grid-template-columns:1fr}.start img{aspect-ratio:16/10}
+  .start .in{padding:32px 22px}
+  .shot{padding:14px 14px 12px}
+}
+@media (max-width:520px){.ask3 a{grid-template-columns:30px 1fr}.ask3 .t{grid-column:2}.ask3{margin-top:26px}}
 </style>
 </head>
 <body>
@@ -116,85 +131,84 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
 
 <section class="hero wrap"><div class="inner">
   <div>
-    <div class="eyebrow red">Free from The Encore Partnership</div>
+    <div class="eyebrow red">Three free tools · Your own report from each</div>
     <h1 class="display">Three questions before <em>you commit.</em></h1>
-    <p class="lede">You've got decades of experience and, if you're like most people I work with, more than one idea about what to do with it. These three free tools answer the questions worth settling before you put the next year of your life into it: are you fit for this, is the idea fit for this, and will it suit the life you want?</p>
-    <a class="btn btn-red" href="#unlock-box">Unlock all three →</a>
+    <p class="lede">Thinking about working for yourself? Before you put the next year of your life into it, get an honest answer to these. Friends will tell you it's a great idea. These won't, unless it is.</p>
+    <ol class="ask3">
+      <li><a href="#mettle"><span class="n">01</span><b>Are you <em>fit for this?</em></b><span class="t">8 min</span></a></li>
+      <li><a href="#idea"><span class="n">02</span><b>Is the idea <em>fit for this?</em></b><span class="t">7 min</span></a></li>
+      <li><a href="#plan"><span class="n">03</span><b>Will it suit <em>the life you want?</em></b><span class="t">15 min</span></a></li>
+    </ol>
   </div>
   <div class="hero-photo"><img src="/assets/dune.jpg" alt="A red dune at dusk under a crescent moon" width="1400" height="1858"></div>
 </div></section>
 
-<main class="panel wrap" id="scores"><div class="inner">
-  <div class="eyebrow red">Three tools, all free</div>
-  <h2 class="sec">One tests you. One tests the idea. One tests the life it buys you.</h2>
-  <p class="sec-intro">You'll see your result on screen straight away, with a PDF to keep. Take one, or take all three and compare notes with yourself.</p>
-
-  <div class="gate" id="unlock-box">
-    <div class="txt">
-      <div class="eyebrow red">One email, all three</div>
-      <h2>Tell me where to <em>find you.</em></h2>
-      <p>Pop in your details once and all three tools open below. You won't be asked again when you reach your Mettle or Idea result.</p>
+<main class="panel wrap"><div class="inner" style="padding-block:24px 96px">
+  <article class="tool" id="mettle">
+    <div>
+      <div class="eyebrow red">Question one</div>
+      <h2 class="big">Are you <em>fit for this?</em></h2>
+      <p class="name">The Encore Score™: Mettle<span>Free · 20 questions · about 8 minutes</span></p>
+      <p class="body">Plenty of brilliant people hate working for themselves. It's far cheaper to find that out now than a year in.</p>
+      <ul><li><span>A Mettle score out of 100 and your own profile</span></li><li><span>Five routes ranked for you, from your own business to a salary with something on the side</span></li><li><span>Two awkward questions to sit with</span></li></ul>
+      <a class="btn btn-red" data-score="/mettle/" href="/mettle/?src=free-page">Test my mettle →</a>
     </div>
-    <form id="unlock" name="encore-free-tools" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <input type="hidden" name="source">
-      <div class="field"><label for="fn">First name</label><input type="text" id="fn" name="first_name" autocomplete="given-name"></div>
-      <div class="field"><label for="em">Email</label><input type="email" id="em" name="email" autocomplete="email"></div>
-      <label class="check"><input type="checkbox" name="consent" value="yes"><span>Send me occasional emails from Jo about building an expertise-led business, including news about her programmes. Unsubscribe any time.</span></label>
-      <div class="err" role="alert"></div>
-      <button class="btn btn-red" type="submit">Unlock all three →</button>
-      <p class="fine">The box is up to you. You get everything on this page either way. Your details stay with The Encore Partnership, are never shared or sold, and are deleted on request.</p>
-    </form>
-  </div>
-  <div class="open" id="opened" role="status" tabindex="-1" hidden>
-    <p><b id="hello"></b></p>
-    <p>Signed in as <span id="who"></span>. <button type="button" class="textbtn" id="notme">Not you?</button></p>
-  </div>
-
-  <div class="cards">
-    <article class="card">
-      <span class="num">01</span>
-      <h3>The Encore Score™ <em>Mettle</em></h3>
-      <p class="ask">Are you fit for this?</p>
-      <p class="meta">20 questions · about 8 minutes</p>
-      <p class="body">You'll get a Mettle score, a named profile and five routes to your encore ranked for you, from your own business to fractional work, interim roles, partnering up, or a salary with something of your own alongside. Some people find out they're built for it. Others find out which route would suit them better before they learn it the expensive way.</p>
-      <a class="btn btn-red" data-score="/mettle/" data-go="Test your Mettle →" href="#unlock-box">Unlock to start →</a>
-    </article>
-    <article class="card">
-      <span class="num">02</span>
-      <h3>The Encore Score™ <em>Idea</em></h3>
-      <p class="ask">Is the idea fit for this?</p>
-      <p class="meta">14 questions · about 7 minutes</p>
-      <p class="body">For when you can see several things you could do and want to know which one anyone would pay for. You'll get a readiness score out of 100, a named profile, your strongest area, the constraint that matters most, and one thing to do this week. It's honest, so have a biscuit to hand.</p>
-      <a class="btn btn-red" data-score="/score/" data-go="Score your idea →" href="#unlock-box">Unlock to start →</a>
-    </article>
-    <article class="card">
-      <span class="num">03</span>
-      <h3>The Encore <em>Plan</em></h3>
-      <p class="ask">Will it suit the life you want?</p>
-      <p class="meta">Seven steps · about 15 minutes</p>
-      <p class="body">Start from the income you'd be happy with, the days you want to work and the weeks you want off. The Plan works back to the clients, conversations and time it takes, month by month across your first year, with honest reality checks where the numbers don't fit the week you want.</p>
-      <a class="btn btn-red" data-score="/plan/" data-go="Build my plan →" href="#unlock-box">Unlock to start →</a>
-    </article>
-  </div>
-
-  <div class="which">
-    <b class="mono">Not sure which?</b>
-    <p>Start with Mettle if you're still deciding whether to go it alone at all. Start with Idea if you already have something in mind and want to know whether it would sell. Use the Plan once you know roughly what you'd offer, to see what it takes to earn your number in the week you want. Plenty of people do all three, usually with a cup of tea in between.</p>
-  </div>
-  <p class="small">Your answers are private and seen only by me. The two Scores don't ask about your finances; the Plan asks what you'd like to earn and charge, because that's the point of it. You choose whether to hear from me afterwards.</p>
+    <figure class="shot"><img src="/assets/reports/mettle.jpg" alt="Sample Mettle report page ranking five routes to your encore" width="1068" height="986" loading="lazy"><figcaption>A page from a sample Mettle report</figcaption></figure>
+  </article>
+  <article class="tool" id="idea">
+    <div>
+      <div class="eyebrow red">Question two</div>
+      <h2 class="big">Is the idea <em>fit for this?</em></h2>
+      <p class="name">The Encore Score™: Idea<span>Free · 14 questions · about 7 minutes</span></p>
+      <p class="body">You can probably see several things you could do. This tells you whether the one in front of you stands up, and it's honest, so have a biscuit to hand.</p>
+      <ul><li><span>A readiness score out of 100, area by area</span></li><li><span>Your strongest area, and the constraint most likely to cost you</span></li><li><span>One thing to do this week</span></li></ul>
+      <a class="btn btn-red" data-score="/score/" href="/score/?src=free-page">Score my idea →</a>
+    </div>
+    <figure class="shot"><img src="/assets/reports/score.jpg" alt="Sample Idea report page scoring an idea across eight areas" width="1068" height="951" loading="lazy"><figcaption>A page from a sample Idea report</figcaption></figure>
+  </article>
+  <article class="tool" id="plan">
+    <div>
+      <div class="eyebrow red">Question three</div>
+      <h2 class="big">Will it suit <em>the life you want?</em></h2>
+      <p class="name">The Encore Plan<span>Free · seven steps · about 15 minutes</span></p>
+      <p class="body">Tell it what you'd like to earn and how many days you want to work. It works back to the clients and conversations that would take, then tells you if the sums don't fit the week.</p>
+      <ul><li><span>Your first year, month by month</span></li><li><span>What to do each week to get there</span></li><li><span>Reality checks where the numbers don't add up</span></li></ul>
+      <a class="btn btn-red" data-score="/plan/" href="/plan/?src=free-page">Build my plan →</a>
+    </div>
+    <figure class="shot"><img src="/assets/reports/plan.jpg" alt="Sample Encore Plan page with a chart of monthly revenue over twelve months" width="1116" height="642" loading="lazy"><figcaption>A page from a sample Encore Plan</figcaption></figure>
+  </article>
+  <section class="start">
+    <img src="/assets/seats.jpg" alt="Red velvet theatre seats with gold numbers" width="753" height="906" loading="lazy">
+    <div class="in">
+      <div class="eyebrow red">Not sure where to sit?</div>
+      <h2 class="sec">Start where you are.</h2>
+      <dl>
+        <dt>I'm still deciding whether to go it alone</dt><dd><a data-score="/mettle/" href="/mettle/?src=free-page">Start with Mettle</a></dd>
+        <dt>I've got an idea, or several</dt><dd><a data-score="/score/" href="/score/?src=free-page">Start with Idea</a>, one idea at a time</dd>
+        <dt>I know what I'd sell, and I want to see the numbers</dt><dd><a data-score="/plan/" href="/plan/?src=free-page">Start with the Plan</a></dd>
+      </dl>
+    </div>
+  </section>
+  <p class="small">You'll see your result on screen straight away, with a PDF to keep. Each tool asks for your first name and email at the end, and whether you hear from me after that is up to you. Your answers are never shared or sold.</p>
 </div></main>
 
 <section class="close wrap"><div class="inner">
   <div>
-    <div class="eyebrow red">When you're ready for more than a score</div>
-    <h2 class="sec">The Encore Programme</h2>
-    <p>A private accelerator for experienced professionals who want to turn what they know into a business people pay for. Twelve weeks in a small cohort, with me beside you, testing a direction with real buyers before you build anything.</p>
+    <div class="eyebrow red">When you'd like a hand with what comes next</div>
+    <h2 class="sec">The Encore Programme™</h2>
+    <p>My twelve-week private accelerator for experienced professionals who want to turn what they know into a business people pay for. There are never more than ten of you, and I'm beside you all the way through.</p>
+    <blockquote class="quote"><p>"Within a week of starting The Encore Programme my offer was sharper, my go-to-market clearer, and I had 10 meetings in the diary. Jo challenges your assumptions and asks the pointed questions, and the group makes founding a business far less lonely."</p>
+    <footer>Noel Lyons, Founder, MoreThought (former Chief Design Officer, NatWest and Barclays)</footer></blockquote>
   </div>
   <div class="actions">
-    <a class="btn btn-white" data-main href="https://theencorepartnership.com">About the Programme →</a>
-    <a class="quiet" href="https://calendar.app.google/BFMnsuQPBoSExbSV6">Or book a free half hour with Jo</a>
+    <p style="margin:0"><b style="color:#fff">10% off the Programme</b> if you bring your report to a free call and decide to join.</p>
+    <a class="btn btn-red" href="https://calendar.app.google/BFMnsuQPBoSExbSV6">Book a 30-minute call →</a>
+    <a class="quiet" data-main href="https://theencorepartnership.com">About the Programme</a>
   </div>
+</div></section>
+<section class="club wrap"><div class="inner">
+  <p><b>Not ready for any of that?</b> The Encore Clubhouse is my free community for people going solo. Doors open in January.</p>
+  <a class="btn btn-white" href="https://encore-clubhouse.netlify.app/?src=free-page">Save my seat →</a>
 </div></section>
 
 <footer class="foot wrap"><div class="inner">
@@ -202,28 +216,15 @@ body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-hei
   <a href="https://theencorepartnership.com">theencorepartnership.com</a>
 </div></footer>
 
-<script src="/engine/unlock.js"></script>
 <script>
-// Where the "About the Programme" buttons go. Change this one line if the sales page moves.
+// Where the "About the Programme" links go. Change this one line if the sales page moves.
 var PROGRAMME_URL = "https://theencorepartnership.com";
-// One sign-up opens all three tools. ?src=linkedin etc. is recorded in MailerLite and passed on to each tool.
+// Pass on the source tag (?src=linkedin etc.) so MailerLite records where each person came from.
 (function(){
-  var L = window.EncoreLead, src = L.source("free-page"), $ = function(id){ return document.getElementById(id); };
+  var src = "free-page";
+  try { var q = new URLSearchParams(location.search).get("src") || new URLSearchParams(location.search).get("utm_source"); if (q) src = q.replace(/[^\w-]/g, "").slice(0, 40) || src; } catch (e) {}
+  document.querySelectorAll("[data-score]").forEach(function(a){ a.href = a.getAttribute("data-score") + "?src=" + encodeURIComponent(src); });
   document.querySelectorAll("[data-main]").forEach(function(a){ a.href = PROGRAMME_URL; });
-  var form = $("unlock"); form.elements.source.value = src;
-  function show(lead, focus){
-    $("unlock-box").hidden = !!lead; $("opened").hidden = !lead;
-    if (lead) { $("hello").textContent = "All yours, " + lead.name + ". Start wherever you like."; $("who").textContent = lead.email; }
-    document.querySelectorAll("[data-score]").forEach(function(a){
-      a.href = lead ? a.getAttribute("data-score") + "?src=" + encodeURIComponent(src) : "#unlock-box";
-      a.textContent = lead ? a.getAttribute("data-go") : "Unlock to start →";
-    });
-    var top = document.querySelector(".hero .btn"); top.href = lead ? "#opened" : "#unlock-box"; top.textContent = lead ? "Go to the tools →" : "Unlock all three →";
-    if (lead && focus) { $("opened").focus({ preventScroll: true }); $("opened").scrollIntoView({ block: "start" }); }
-  }
-  $("notme").onclick = function(){ L.clear(); form.reset(); form.elements.source.value = src; show(null); $("fn").focus(); };
-  L.wire(form, { quiz: "tools", formName: "encore-free-tools", src: src, onDone: function(lead){ show(lead, true); } });
-  show(L.get());
 })();
 </script>
 </body>
