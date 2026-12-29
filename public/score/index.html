@@ -248,6 +248,7 @@ textarea:focus,input:focus{border-color:var(--ink);outline:none}
   </div>
 </section>
 
+<script src="/engine/unlock.js"></script>
 <script src="/engine/nextsteps.js"></script>
 <script>
 (function(){
@@ -468,6 +469,9 @@ document.addEventListener('keydown',e=>{
 });
 
 function renderDetails(){
+  // Signed up on /free/ already: go straight to the result.
+  const known = window.EncoreLead && window.EncoreLead.get();
+  if (known) { S.name = known.name; S.email = known.email; S.consent = known.consent; saveLead(); S.step++; return render(); }
   app.innerHTML=`
   <section class="hero wrap" style="text-align:left"><div class="inner" style="padding-block:28px 96px">
     <div class="narrow"><div class="eyebrow" style="color:#E2D9CC">The Encore Score™ · Idea</div></div>

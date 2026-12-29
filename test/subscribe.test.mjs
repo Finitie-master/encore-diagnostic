@@ -71,3 +71,16 @@ test("Toolkit Licence is refused without the tick or a name", async () => {
   const b = await call({ quiz: "licence", email: "a@b.co", full_name: "  ", agree: true });
   assert.equal(b.res.ok, false);
 });
+
+test("Free tools and Blueprint sign-ups join their own group, and the Newsletter only with the tick", async () => {
+  for (const [quiz, group] of [["tools", "Encore free tools"], ["blueprint", "Encore Blueprint downloads"]]) {
+    const no = await call({ quiz, email: "a@b.co", first_name: "Ann", consent: false, source: "linkedin" });
+    assert.equal(no.res.ok, true);
+    assert.equal(no.log.find((l) => l.path === "/groups").body.name, group);
+    const sub = no.log.find((l) => l.path === "/subscribers").body;
+    assert.equal(sub.groups.length, 1);
+    assert.deepEqual(sub.fields, { name: "Ann", encore_source: "linkedin" });
+    const yes = await call({ quiz, email: "a@b.co", first_name: "Ann", consent: true, source: "linkedin" });
+    assert.equal(yes.log.find((l) => l.path === "/subscribers").body.groups.length, 2);
+  }
+});

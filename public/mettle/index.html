@@ -281,6 +281,7 @@ textarea:focus,input:focus{border-color:var(--ink);outline:none}
   </div>
 </section>
 
+<script src="/engine/unlock.js"></script>
 <script src="/engine/nextsteps.js"></script>
 <script type="module">
 import { wirePdfButton } from "/engine/pdf.mjs";
@@ -374,6 +375,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 function renderDetails() {
+  // Signed up on /free/ already: go straight to the result.
+  const known = window.EncoreLead && window.EncoreLead.get();
+  if (known) { S.name = known.name; S.email = known.email; S.consent = known.consent; saveLead(); S.step++; return render(); }
   app.innerHTML = `${band2()}
   <section class="panel wrap"><div class="inner"><div class="narrow fade">
     <div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="count">Done</span></div>

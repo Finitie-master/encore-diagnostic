@@ -10,10 +10,14 @@ test("nextsteps.js parses and builds the block", () => {
   vm.runInNewContext(src, ctx);
   const html = ctx.window.EncoreNext.html({ diagUrl: "/?src=x" });
   assert.ok(html.includes("Get my full diagnostic") && html.includes("Book a free half hour"));
+  for (const current of ["mettle", "idea", "plan"]) {
+    const end = ctx.window.EncoreNext.html({ current }).split("nx-end")[1];
+    assert.ok(end.includes("Book my 30-minute call") && end.includes(`encore-clubhouse.netlify.app/?src=${current}-report`), current);
+  }
 });
 
 test("inline scripts on every page parse", () => {
-  for (const page of ["score", "mettle", "start", "free", "toolkit", "plan"]) {
+  for (const page of ["score", "mettle", "start", "free", "blueprint", "toolkit", "plan"]) {
     const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
     const scripts = [...html.matchAll(/<script(?![^>]*src=)([^>]*)>([\s\S]*?)<\/script>/g)];
     assert.ok(scripts.length > 0, page);
@@ -23,5 +27,14 @@ test("inline scripts on every page parse", () => {
         new vm.Script(code.replace(/^import .*$/gm, ""));
       } else new vm.Script(code);
     }
+  }
+});
+
+test("sign-up pages: consent box starts unticked and the form is detected by Netlify", () => {
+  for (const [page, name] of [["free", "encore-free-tools"], ["blueprint", "encore-blueprint"]]) {
+    const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
+    assert.match(html, new RegExp(`<form[^>]*name="${name}"[^>]*data-netlify="true"`));
+    const box = html.match(/<input type="checkbox" name="consent"[^>]*>/)[0];
+    assert.ok(!/checked/.test(box), page);
   }
 });

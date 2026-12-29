@@ -1,9 +1,12 @@
 // "Your next step" block shared by the free set (Mettle, Idea and The Encore Plan), on screen and in the PDF.
 // Two options: The Encore Diagnostic (£397, buy) and The Encore Programme (book a call, or read about it).
 // Then "Complete the set": the other two free tools, so every result points to the rest of the set.
+// Last, a closing box: a 30-minute call about a place on the Programme, and the Clubhouse sign-up.
 // Plain script (not a module) so the Idea Score's classic script can use it: window.EncoreNext.html({...}).
 (function () {
   var CALL_URL = "https://calendar.app.google/BFMnsuQPBoSExbSV6";
+  // The free community's sign-up page (waiting list until it opens in January).
+  var CLUB_URL = "https://encore-clubhouse.netlify.app/";
   // Change this to the Programme page on the website once there is one.
   var PROGRAMME_URL = "https://theencorepartnership.com";
 
@@ -36,7 +39,14 @@
     ".nx-set .card h4{font:600 15px/1.3 var(--f-body);margin:0 0 8px;color:var(--ink)}" +
     ".nx-set .card p{font-size:15px;color:var(--char);margin:0 0 16px}" +
     ".nx-set .card .btn{margin-top:auto;align-self:flex-start}" +
-    "@media (max-width:760px){.nx{grid-template-columns:minmax(0,1fr)}.nx>div{padding:24px}.nx-set .cards2{grid-template-columns:minmax(0,1fr)}}" +
+    ".nx-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;background:#000;color:#fff;border-top:4px solid var(--red)}" +
+    ".nx-end>div{padding:28px 30px 30px;display:flex;flex-direction:column}" +
+    ".nx-end>div+div{border-left:1px solid #3a3733}" +
+    ".nx-end h3{font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1.05;margin:10px 0 8px;color:#fff}" +
+    ".nx-end p{margin:0 0 18px;font-size:16px;color:#D8D4CE}" +
+    ".nx-end a{margin-top:auto;align-self:flex-start}" +
+    ".nx-end .btn-line{display:inline-flex;align-items:center;font:500 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:15px 18px;border:1px solid #8a857e;color:#fff;text-decoration:none}" +
+    "@media (max-width:760px){.nx-end{grid-template-columns:minmax(0,1fr)}.nx-end>div{padding:24px}.nx-end>div+div{border-left:0;border-top:1px solid #3a3733}.nx{grid-template-columns:minmax(0,1fr)}.nx>div{padding:24px}.nx-set .cards2{grid-template-columns:minmax(0,1fr)}}" +
     "@media print{.nx>div{break-inside:avoid}}";
   var st = document.createElement("style");
   st.textContent = css;
@@ -63,6 +73,19 @@
         return '<div class="card"><div class="eyebrow label-red">' + t.meta + '</div><div class="q">' + t.q + '</div><h4>' + t.name + '</h4><p>' + t.text + '</p>' +
           '<a class="btn btn-red" href="' + t.url + '?src=' + current + '-result">' + t.go + '</a></div>';
       }).join("") + '</div></div>';
+  }
+
+  function endHtml(current) {
+    return '<div class="nx-end">' +
+      '<div><div class="eyebrow label-red">Your place on the accelerator</div>' +
+        '<h3>Talk it through with me</h3>' +
+        '<p>Bring this report to a free 30-minute call. We\'ll go through what it says and whether The Encore Programme™ is the right next step for you.</p>' +
+        '<a class="btn btn-red" href="' + CALL_URL + '" target="_blank" rel="noopener">Book my 30-minute call →</a></div>' +
+      '<div><div class="eyebrow label-red">The Encore Clubhouse · free</div>' +
+        '<h3>Not ready yet? Come and join us</h3>' +
+        '<p>My free community for people who\'ve just gone solo, or are thinking about it. Doors open in January, and founding members go in first.</p>' +
+        '<a class="btn-line" href="' + CLUB_URL + '?src=' + current + '-report" target="_blank" rel="noopener">Save my seat →</a></div>' +
+    '</div>';
   }
 
   // opts: { diagUrl, intro, heading, current }  (heading/intro optional; current = "mettle", "idea" or "plan" adds the rest of the set)
@@ -104,8 +127,8 @@
           '<div class="acts"><a class="btn btn-red" href="' + CALL_URL + '" target="_blank" rel="noopener">Book a free half hour →</a><a class="btn-line" href="' + PROGRAMME_URL + '" target="_blank" rel="noopener">About the Programme →</a></div>' +
           '<small>Start with a free half hour, just us, to see whether it\'s right for you. No charge, and definitely no catch.</small>' +
         '</div>' +
-      '</div>' + (opts.current ? setHtml(opts.current) : '') + '</div>';
+      '</div>' + (opts.current ? setHtml(opts.current) : '') + endHtml(opts.current || 'result') + '</div>';
   }
 
-  window.EncoreNext = { html: html, SET: SET, CALL_URL: CALL_URL, PROGRAMME_URL: PROGRAMME_URL };
+  window.EncoreNext = { html: html, SET: SET, CALL_URL: CALL_URL, CLUB_URL: CLUB_URL, PROGRAMME_URL: PROGRAMME_URL };
 })();

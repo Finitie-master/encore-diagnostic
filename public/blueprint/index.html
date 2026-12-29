@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Encore Blueprint: a free guide | The Encore Partnership</title>
+<meta name="description" content="A free 24-page guide for experienced professionals setting up on their own. Nine steps, each with an exercise to fill in, an AI prompt and the mistake to skip.">
+<meta property="og:title" content="The Encore Blueprint: your free nine-step guide">
+<meta property="og:description" content="A free 24-page guide for experienced professionals setting up on their own. Nine steps, each with an exercise to fill in, an AI prompt and the mistake to skip.">
+<meta property="og:image" content="https://diagnostic.theencorepartnership.com/blueprint/cover.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+/* The Encore Blueprint landing page: sign up, then download the PDF. Same look as /free/. */
+:root{
+  --ink:#000;--paper:#fff;--red:#DD1D13;--red-deep:#B8160E;--stone:#5F5C57;--mist:#EAEAE9;--fog:#F7F7F7;--char:#2B2B2B;--line:#D9D8D5;
+  --f-display:"Instrument Serif","Aperitif Serif Regular",Georgia,serif;
+  --f-body:"Inter Tight","Neue Swiss Medium","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --radius-panel:56px;color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink)}
+body{margin:0;font-family:var(--f-body);color:var(--ink);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1080px;margin:0 auto}
+.topbar .inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;color:var(--paper)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--paper);text-decoration:none}
+.mark{display:block;fill:var(--red);height:26px;width:auto}
+.brand span{font:700 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.toplink{font:400 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#BDB7AE;text-decoration:none}
+.toplink:hover{color:var(--paper)}
+.eyebrow{font:700 13px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.red{color:var(--red)}
+.mono{font-family:var(--f-mono)}
+.display{font-family:var(--f-display);font-weight:400;text-transform:uppercase;line-height:.95;margin:14px 0 0;font-size:clamp(44px,7.4vw,84px);text-wrap:balance}
+.display em{font-style:italic;text-transform:none;color:var(--red)}
+.hero{color:var(--paper)}
+.hero .inner{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:28px 120px}
+.lede{color:#E2DDD6;max-width:540px;margin:22px 0 0}
+.hero-photo{aspect-ratio:4/5;overflow:hidden}
+.hero-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.btn{appearance:none;border:0;border-radius:0;cursor:pointer;font:400 16px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:15px 24px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:background .15s,color .15s}
+.btn-red{background:var(--red);color:var(--paper)}.btn-red:hover{background:var(--red-deep)}
+.btn-white{background:var(--paper);color:var(--ink)}.btn-white:hover{background:var(--mist)}
+.hero .btn{margin-top:32px}
+.panel{background:var(--paper);border-radius:var(--radius-panel) var(--radius-panel) 0 0;margin-top:calc(-1*var(--radius-panel));position:relative}
+.panel>.inner{padding-block:72px 96px}
+.sec{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.6vw,52px);line-height:1.02;margin:10px 0 0;text-wrap:balance}
+.sec-intro{color:var(--stone);max-width:620px;margin:16px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+@media (max-width:1060px){.cards{grid-template-columns:1fr 1fr}}
+.card{border:1px solid var(--line);padding:34px 32px 32px;display:flex;flex-direction:column}
+.card .num{font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--red)}
+.card h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,3.6vw,42px);line-height:.98;margin:14px 0 0}
+.card h3 em{font-style:italic;text-transform:none;color:var(--red)}
+.card .ask{font:600 20px/1.3 var(--f-body);margin:18px 0 0}
+.card .meta{font:400 13px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--stone);margin:14px 0 0}
+.card p.body{color:var(--char);margin:18px 0 28px;flex:1}
+.card .btn{align-self:flex-start}
+.which{background:var(--fog);padding:28px 32px;margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.which b.mono{color:var(--red);font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+.which p{margin:0;color:var(--char)}
+.gate{background:var(--fog);padding:34px 32px;margin-top:40px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start;scroll-margin-top:24px}
+.gate h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,3.6vw,42px);line-height:1.04;margin:10px 0 0}
+.gate h2 em{color:var(--red)}
+.gate .txt p{margin:14px 0 0;color:var(--char)}
+.field{margin:0 0 16px}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.field input{width:100%;border:1px solid #8C877F;border-radius:0;background:var(--paper);color:var(--ink);font:400 17px/1.3 var(--f-body);padding:13px 14px}
+.field input:focus-visible,.btn:focus-visible,.check input:focus-visible,.textbtn:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.check{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15px;line-height:1.45;color:var(--char);cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
+.err{color:var(--red-deep);font-size:15px;min-height:24px;margin:8px 0}
+.fine{font-size:14px;line-height:1.5;color:var(--stone);margin:14px 0 0}
+.hp{position:absolute;left:-9999px}
+.open{border-left:4px solid var(--red);background:var(--fog);padding:22px 26px;margin-top:40px}
+.open p{margin:0}.open p+p{margin-top:6px;font-size:15px;color:var(--stone)}
+.textbtn{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+[hidden]{display:none!important}
+.steps{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps .n{font:500 13px/1 var(--f-mono);color:var(--red)}
+.steps b{font-family:var(--f-display);font-weight:400;font-size:27px;line-height:1.1}
+.steps b em{color:var(--red)}
+.steps span:last-child{color:var(--char);font-size:16px}
+.peek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.peek img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.cover img{display:block;width:100%;height:auto;border:1px solid #2a2a2a}
+.cover{max-width:400px;justify-self:end;width:100%}
+.open .btn{margin-top:18px}
+.small{font-size:15px;color:var(--stone);margin:24px 0 0}
+.close{color:var(--paper)}
+.close .inner{padding-block:84px 88px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:end}
+.close .sec{color:var(--paper)}
+.close p{color:#D6D0C8;max-width:560px;margin:18px 0 0}
+.close .actions{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.close .quiet{font:400 14px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#CFCAC2;text-decoration:underline;text-underline-offset:4px}
+.close .quiet:hover{color:var(--paper)}
+.foot{color:#8F8A83;font-size:13px;border-top:1px solid #222}
+.foot .inner{padding-block:28px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.foot a{color:#CFCAC2}
+@media (max-width:860px){
+  .hero .inner{grid-template-columns:1fr;gap:36px;padding-block:12px 110px}
+  .hero-photo{aspect-ratio:4/3}
+  .cards{grid-template-columns:1fr}
+  .close .inner{grid-template-columns:1fr;align-items:start;gap:32px}
+}
+@media (max-width:860px){
+  .gate{grid-template-columns:1fr;gap:24px;padding:28px 22px}
+  .cover{justify-self:start;max-width:320px}
+  .steps li{grid-template-columns:34px minmax(0,1fr);gap:4px 12px}.steps span:last-child{grid-column:2}
+  .peek{gap:10px}
+}
+@media (max-width:520px){
+  .card{padding:28px 22px 24px}
+  .which{grid-template-columns:1fr;gap:8px;padding:24px 22px}
+  .toplink{display:none}
+  :root{--radius-panel:40px}
+}
+</style>
+</head>
+<body>
+<header class="topbar wrap"><div class="inner">
+  <a class="brand" href="https://theencorepartnership.com"><svg class="mark" viewBox="0 0 930 1236" aria-hidden="true"><rect x="2" y="1" width="926" height="165"/><path d="M146 291h652v155H326v212h434v154H326v268h472v155H146z"/></svg><span>The Encore Partnership™</span></a>
+  <a class="toplink" data-main href="https://theencorepartnership.com">About the Programme →</a>
+</div></header>
+
+<section class="hero wrap"><div class="inner">
+  <div>
+    <div class="eyebrow red">Free guide · 24 pages</div>
+    <h1 class="display">The Encore <em>Blueprint</em></h1>
+    <p class="lede">You've got years of experience and you'd like to work for yourself. What you haven't got is anyone telling you what to do first. Here are the nine steps, in the order I'd take them, from working out what people already come to you for to building something that lasts.</p>
+    <a class="btn btn-red" href="#unlock-box">Get my free copy →</a>
+  </div>
+  <div class="cover"><img src="/blueprint/cover.jpg" alt="Cover of The Encore Blueprint, with a white path winding between green hedges" width="909" height="1287"></div>
+</div></section>
+
+<main class="panel wrap"><div class="inner">
+  <div class="gate" id="unlock-box" style="margin-top:0">
+    <div class="txt">
+      <div class="eyebrow red">Get your copy</div>
+      <h2>Print it, scribble on it, <em>take one step at a time.</em></h2>
+      <p>Tell me where to find you and your PDF is ready to download straight away. It works best with a pen and something nice to drink.</p>
+    </div>
+    <form id="unlock" name="encore-blueprint" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <input type="hidden" name="source">
+      <div class="field"><label for="fn">First name</label><input type="text" id="fn" name="first_name" autocomplete="given-name"></div>
+      <div class="field"><label for="em">Email</label><input type="email" id="em" name="email" autocomplete="email"></div>
+      <label class="check"><input type="checkbox" name="consent" value="yes"><span>Send me occasional emails from Jo about building an expertise-led business, including news about her programmes. Unsubscribe any time.</span></label>
+      <div class="err" role="alert"></div>
+      <button class="btn btn-red" type="submit">Get my free copy →</button>
+      <p class="fine">The box is up to you. You get everything on this page either way. Your details stay with The Encore Partnership, are never shared or sold, and are deleted on request.</p>
+    </form>
+  </div>
+  <div class="open" id="opened" role="status" tabindex="-1" style="margin-top:0" hidden>
+    <p><b id="hello"></b></p>
+    <p>Save it somewhere you'll find it again. The Downloads folder is where good intentions go to die.</p>
+    <a class="btn btn-red" id="dl" href="/blueprint/The-Encore-Blueprint.pdf" download>Download the Blueprint (PDF, 1.6 MB) ↓</a>
+  </div>
+
+  <div class="eyebrow red" style="margin-top:72px">What's inside</div>
+  <h2 class="sec">Nine steps from what you know to what people pay for.</h2>
+  <p class="sec-intro">Each step gives you the idea, an exercise to fill in, a prompt to try with AI and the mistake I see most often. Allow about an evening for each, although step five takes a fortnight because it involves other humans.</p>
+  <ol class="steps">
+    <li><span class="n">01</span><b>Know what you're <em>worth</em></b><span>Your next business is probably already sitting in your inbox.</span></li>
+    <li><span class="n">02</span><b>Choose who you're <em>for</em></b><span>"Everyone" isn't a target market. It's a hobby.</span></li>
+    <li><span class="n">03</span><b>Design the life <em>first</em></b><span>Sketch the week you want before you choose a single price.</span></li>
+    <li><span class="n">04</span><b>Make the yes <em>easy</em></b><span>Nobody buys "consulting". They buy a result with edges.</span></li>
+    <li><span class="n">05</span><b>Prove it <em>before</em> you build it</b><span>Ten conversations beat ten weeks of polishing.</span></li>
+    <li><span class="n">06</span><b>Your first hire is <em>AI</em></b><span>Your experience is what makes AI useful.</span></li>
+    <li><span class="n">07</span><b>Get found <em>without shouting</em></b><span>Your first clients probably already know your name.</span></li>
+    <li><span class="n">08</span><b>Set it up <em>properly</em></b><span>Boring admin, done early, is the cheapest insurance you'll ever buy.</span></li>
+    <li><span class="n">09</span><b>Stay for the <em>boring middle</em></b><span>The exciting bit is the start. The money is in the middle.</span></li>
+  </ol>
+  <div class="peek">
+    <img src="/blueprint/page-06.jpg" alt="A Blueprint worksheet: The advice inbox" width="744" height="1053" loading="lazy">
+    <img src="/blueprint/page-10.jpg" alt="A Blueprint worksheet: Your ideal week" width="744" height="1053" loading="lazy">
+    <img src="/blueprint/page-12.jpg" alt="A Blueprint worksheet: Your offer on one card" width="744" height="1053" loading="lazy">
+  </div>
+
+  <div class="which" style="margin-top:44px">
+    <b class="mono">Who wrote it?</b>
+    <p>I'm Jo Eckersley. I've worked with hundreds of founders and ran seven businesses before this one. Some went brilliantly, and some taught me very expensive lessons. This guide comes from both.</p>
+  </div>
+  <p class="small">Would you rather have a score than a worksheet? <a href="/free/" id="tools" style="color:inherit">Try the three free tools</a>.</p>
+</div></main>
+
+<section class="close wrap"><div class="inner">
+  <div>
+    <div class="eyebrow red">If you'd rather not do it on your own</div>
+    <h2 class="sec">The Encore Programme</h2>
+    <p>A private accelerator for experienced professionals who want to turn what they know into a business people pay for. Twelve weeks in a small cohort, with me beside you, testing a direction with real buyers before you build anything.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-white" data-main href="https://theencorepartnership.com">About the Programme →</a>
+    <a class="quiet" href="https://calendar.app.google/BFMnsuQPBoSExbSV6">Or book a free half hour with Jo</a>
+  </div>
+</div></section>
+
+<footer class="foot wrap"><div class="inner">
+  <span>© The Encore Partnership™</span>
+  <a href="https://theencorepartnership.com">theencorepartnership.com</a>
+</div></footer>
+
+<script src="/engine/unlock.js"></script>
+<script>
+// Where the "About the Programme" buttons go. Change this one line if the sales page moves.
+var PROGRAMME_URL = "https://theencorepartnership.com";
+// Sign up, then download. ?src=linkedin etc. is recorded in MailerLite.
+(function(){
+  var L = window.EncoreLead, src = L.source("blueprint-page"), $ = function(id){ return document.getElementById(id); };
+  document.querySelectorAll("[data-main]").forEach(function(a){ a.href = PROGRAMME_URL; });
+  $("tools").href = "/free/?src=blueprint-page";
+  var form = $("unlock"); form.elements.source.value = src;
+  var known = L.get(); if (known) { form.elements.first_name.value = known.name; form.elements.email.value = known.email; }
+  L.wire(form, { quiz: "blueprint", formName: "encore-blueprint", src: src, onDone: function(lead){
+    $("unlock-box").hidden = true; $("opened").hidden = false;
+    $("hello").textContent = "Here you go, " + lead.name + ". Your Blueprint is ready.";
+    $("opened").focus({ preventScroll: true }); $("opened").scrollIntoView({ block: "center" });
+    document.querySelector(".hero .btn").href = "#opened";
+  } });
+})();
+</script>
+</body>
+</html>
