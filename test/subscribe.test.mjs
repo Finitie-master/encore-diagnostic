@@ -64,6 +64,51 @@ test("Toolkit Licence payload joins its own group, never the Newsletter, and ret
   assert.equal(sub.groups.length, 1, "licence acceptance never adds the Newsletter");
 });
 
+test("Licence page item: records the item, adds it to licence_items and returns that item's link", async () => {
+  process.env.LICENCE_DOWNLOAD_DOUG = "https://example.com/doug.skill";
+  const { res, log } = await call({ quiz: "licence", item: "doug", version: "1.0", email: "a@b.co", full_name: "Ann Example", agree: true });
+  delete process.env.LICENCE_DOWNLOAD_DOUG;
+  assert.equal(res.ok, true);
+  assert.equal(res.item, "doug");
+  assert.equal(res.download, "https://example.com/doug.skill");
+  const sub = log.find((l) => l.path === "/subscribers").body;
+  assert.match(sub.fields.licence_agreed, / by "Ann Example" for doug$/);
+  assert.equal(sub.fields.licence_items, "doug");
+  assert.equal(sub.groups.length, 1, "never the Newsletter");
+});
+
+test("Licence page item: no link set means no download, and unknown items fall back to general", async () => {
+  const a = await call({ quiz: "licence", item: "doug", version: "1.0", email: "a@b.co", full_name: "Ann", agree: true });
+  assert.equal(a.res.download, "");
+  const b = await call({ quiz: "licence", item: "../../secret", version: "1.0", email: "a@b.co", full_name: "Ann", agree: true });
+  assert.equal(b.res.item, "general");
+  assert.equal(b.res.download, "");
+});
+
+test("licence_items keeps what was accepted before", async () => {
+  const log = [];
+  const base = fakeFetch(log);
+  global.fetch = async (url, opts) => {
+    if (url.endsWith("/subscribers/a%40b.co")) return { ok: true, json: async () => ({ data: { fields: { licence_items: "toolkit" } } }) };
+    return base(url, opts);
+  };
+  process.env.MAILERLITE_API_KEY = "test";
+  const mod = await import("../netlify/functions/subscribe.mjs?" + Math.random());
+  const r = await mod.default(new Request("http://x/api/subscribe", { method: "POST", body: JSON.stringify({ quiz: "licence", item: "doug", version: "1.0", email: "a@b.co", full_name: "Ann", agree: true }) }));
+  assert.equal((await r.json()).ok, true);
+  assert.equal(log.find((l) => l.path === "/subscribers").body.fields.licence_items, "toolkit, doug");
+});
+
+test("Every licence item has the words the page needs", async () => {
+  const { ITEMS } = await import("../public/licence/items.mjs");
+  assert.ok(ITEMS.general && ITEMS.toolkit && ITEMS.doug);
+  for (const [slug, c] of Object.entries(ITEMS)) {
+    for (const k of ["eyebrow", "heading", "intro", "button", "ready", "noDownload"]) assert.ok(String(c[k] || "").trim(), `${slug}.${k}`);
+    if (c.env) assert.ok(c.downloadLabel, `${slug} has a download link variable but no button label`);
+    assert.ok(!/https?:\/\/drive\.google|uc\?export/.test(JSON.stringify(c)), `${slug}: no download links in the public file`);
+  }
+});
+
 test("Toolkit Licence is refused without the tick or a name", async () => {
   const a = await call({ quiz: "licence", email: "a@b.co", full_name: "Ann", agree: false });
   assert.equal(a.res.ok, false);
