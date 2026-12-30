@@ -3,6 +3,8 @@
 //  - The Encore Score: Mettle (/mettle, sends quiz: "mettle"): joins "Encore Mettle Score results".
 //  - The Toolkit Licence (/toolkit, sends quiz: "licence"): joins "Encore Toolkit Licence accepted"
 //    and returns the toolkit download link. Records the version, time and typed name in licence_agreed.
+//  - The general licence page (/licence/?for=<slug>, quiz: "licence" plus item): the same, for anything listed
+//    in public/licence/items.mjs. Adds the slug to licence_items and returns that item's download link, if set.
 //  - The Encore Plan (/plan/, quiz: "plan"): joins "Encore Plan results".
 //  - The Clubhouse waiting list (/clubhouse/, quiz: "clubhouse"): joins "Encore Clubhouse waiting room", never
 //    the Newsletter (the box on that page covers Clubhouse news only). Keeps a phone number only with the WhatsApp tick.
@@ -10,6 +12,8 @@
 // Each Score results group triggers its own result email (set up as an automation in MailerLite).
 // Only people who ticked the consent box also go into the "Newsletter" group.
 // Needs the MAILERLITE_API_KEY environment variable in Netlify.
+
+import { ITEMS, itemFor } from "../../public/licence/items.mjs";
 
 const API = "https://connect.mailerlite.com/api";
 const NEWSLETTER_GROUP = "Newsletter";
@@ -103,9 +107,10 @@ const QUIZZES = {
   // Never joins the Newsletter. The reply carries the download link, so it isn't in the page source.
   licence: {
     group: "Encore Toolkit Licence accepted",
-    fields: { licence_agreed: "text", company: "text" },
+    fields: { licence_agreed: "text", licence_items: "text", company: "text" },
     map: (d) => ({
-      licence_agreed: `v${clip(d.version, 10)} agreed ${new Date().toISOString()} by "${clip(d.full_name, 100)}"`,
+      licence_agreed: `v${clip(d.version, 10)} agreed ${new Date().toISOString()} by "${clip(d.full_name, 100)}"` +
+        (d.item ? ` for ${itemFor(d.item)}` : ""),
       company: clip(d.company, 120),
     }),
   },
@@ -113,7 +118,20 @@ const QUIZZES = {
 
 // Where the Toolkit download lives (e.g. a Google Drive link). Set TOOLKIT_DOWNLOAD_URL in Netlify
 // to change it without a code change; empty means the page tells members Jo will share the link.
-const TOOLKIT_DOWNLOAD_URL = process.env.TOOLKIT_DOWNLOAD_URL || "";
+// Other items read their own variable, named in public/licence/items.mjs.
+const downloadFor = (item) => (ITEMS[item].env ? process.env[ITEMS[item].env] || "" : "");
+
+// Everything a person has accepted the licence for, as a comma list (e.g. "toolkit, doug").
+async function licenceItems(email, item, key) {
+  let had = "";
+  try {
+    const found = await ml(`/subscribers/${encodeURIComponent(email)}`, key);
+    had = String(found?.data?.fields?.licence_items || "");
+  } catch { /* not on the list yet */ }
+  const list = had.split(",").map((x) => x.trim()).filter(Boolean);
+  if (!list.includes(item)) list.push(item);
+  return list.join(", ").slice(0, 1000);
+}
 
 const cache = {}; // group ids per quiz, kept while the function stays warm
 
@@ -174,11 +192,15 @@ export default async (req) => {
     const groups = [ids.results];
     if (quiz !== "licence" && quiz !== "clubhouse" && d.consent === true) groups.push(ids.newsletter);
     const name = quiz === "licence" ? clip(d.full_name, 100) : clip(d.first_name, 100);
+    // The old /toolkit page sends no item: that's the weekly toolkit.
+    const item = quiz === "licence" ? (d.item ? itemFor(d.item) : "toolkit") : "";
+    const fields = { name, ...QUIZZES[quiz].map(d) };
+    if (quiz === "licence") fields.licence_items = await licenceItems(email, item, key);
     await ml("/subscribers", key, {
       method: "POST",
-      body: JSON.stringify({ email, fields: { name, ...QUIZZES[quiz].map(d) }, groups }),
+      body: JSON.stringify({ email, fields, groups }),
     });
-    if (quiz === "licence") return Response.json({ ok: true, download: TOOLKIT_DOWNLOAD_URL });
+    if (quiz === "licence") return Response.json({ ok: true, item, download: downloadFor(item) });
     return Response.json({ ok: true });
   } catch (e) {
     console.error(e);

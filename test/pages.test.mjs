@@ -17,7 +17,7 @@ test("nextsteps.js parses and builds the block", () => {
 });
 
 test("inline scripts on every page parse", () => {
-  for (const page of ["score", "mettle", "start", "free", "blueprint", "clubhouse", "toolkit", "plan"]) {
+  for (const page of ["score", "mettle", "start", "free", "blueprint", "clubhouse", "toolkit", "plan", "licence"]) {
     const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
     const scripts = [...html.matchAll(/<script(?![^>]*src=)([^>]*)>([\s\S]*?)<\/script>/g)];
     assert.ok(scripts.length > 0, page);
@@ -50,4 +50,13 @@ test("Clubhouse page: boxes start unticked, Netlify sees the form, no old dates 
   assert.match(html, /<form[^>]*name="encore-clubhouse"[^>]*data-netlify="true"/);
   for (const b of html.match(/<input type="checkbox"[^>]*>/g)) assert.ok(!/checked/.test(b));
   assert.ok(!/December|clubhouse-join|assets\//.test(html));
+});
+
+test("Licence page: Netlify sees its log form, and the licence text matches the 7-day guarantee", () => {
+  for (const page of ["licence", "toolkit"]) {
+    const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), "utf8");
+    assert.ok(html.includes("7-day money-back guarantee") && !html.includes("15-day"), page);
+  }
+  const html = readFileSync(new URL("../public/licence/index.html", import.meta.url), "utf8");
+  assert.match(html, /<form[^>]*name="encore-licence"[^>]*data-netlify="true"/);
 });
